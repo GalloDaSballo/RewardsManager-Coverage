@@ -1,9 +1,13 @@
 {
   "accrueUser": {
-    "prerequisite_functions": []
+    "prerequisite_functions": [
+      "notifyTransfer"
+    ]
   },
   "accrueVault": {
-    "prerequisite_functions": []
+    "prerequisite_functions": [
+      "notifyTransfer"
+    ]
   },
   "addBulkRewards": {
     "prerequisite_functions": []
@@ -56,14 +60,18 @@
     "prerequisite_functions": [
       "notifyTransfer",
       "addReward",
-      "helper_warpToNextEpoch"
+      "helper_warpToNextEpoch",
+      "helper_updateClaimParams",
+      "helper_addTokenToClaimParams"
     ]
   },
   "tear": {
     "prerequisite_functions": [
       "notifyTransfer",
       "addReward",
-      "helper_warpToNextEpoch"
+      "helper_warpToNextEpoch",
+      "helper_updateClaimParams",
+      "helper_addTokenToClaimParams"
     ]
   }
 }
