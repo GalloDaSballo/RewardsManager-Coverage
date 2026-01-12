@@ -3,124 +3,6 @@
   "lcov_file": "echidna/covered.1768254355.lcov",
   "missing_coverage": [
     {
-      "function": "accrueUser",
-      "contract": "RewardsManager",
-      "source_file": "/app/repo/src/RewardsManager.sol",
-      "function_range": {
-        "start": 382,
-        "end": 416
-      },
-      "uncovered_code": {
-        "line_range": "405-406",
-        "last_covered_line": 401,
-        "code": [
-          "401: [LAST COVERED]         if(timeLeftToAccrue == 0){",
-          "405:             lastUserAccrueTimestamp[epochId][vault][user] = block.timestamp;",
-          "406:             return;"
-        ]
-      }
-    },
-    {
-      "function": "claimBulkTokensOverMultipleEpochs",
-      "contract": "RewardsManager",
-      "source_file": "/app/repo/src/RewardsManager.sol",
-      "function_range": {
-        "start": 699,
-        "end": 766
-      },
-      "uncovered_code": {
-        "line_range": "727-753",
-        "last_covered_line": 723,
-        "code": [
-          "723: [LAST COVERED]                 continue;",
-          "727:             accrueUser(epochId, vault, address(this));",
-          "728:             accrueVault(epochId, vault);",
-          "730:             uint256 vaultTotalPoints = totalPoints[epochId][vault];",
-          "731:             uint256 thisContractVaultPoints = points[epochId][vault][address(this)];",
-          "736:             for(uint256 i; i < tokensLength; ){",
-          "740:                 require(pointsWithdrawn[epochId][vault][user][tokens[i]] == 0, \"already claimed\");",
-          "743:                 uint256 totalAdditionalReward = rewards[epochId][vault][tokens[i]];",
-          "746:                 pointsWithdrawn[epochId][vault][user][tokens[i]] = userPoints;",
-          "748:                 amounts[i] += totalAdditionalReward * userPoints / (vaultTotalPoints - thisContractVaultPoints);",
-          "750:                 unchecked { ++i; }",
-          "753:             unchecked { ++epochId; }"
-        ]
-      }
-    },
-    {
-      "function": "claimReward",
-      "contract": "RewardsManager",
-      "source_file": "/app/repo/src/RewardsManager.sol",
-      "function_range": {
-        "start": 656,
-        "end": 689
-      },
-      "uncovered_code": {
-        "line_range": "670-688",
-        "last_covered_line": 667,
-        "code": [
-          "667: [LAST COVERED]             return; // Nothing to claim",
-          "670:         (uint256 vaultSupplyAtEpochId, ) = _getTotalSupplyAtEpoch(epochId, vault);",
-          "672:         VaultInfo memory vaultInfo = _getVaultNextEpochInfo(epochId, vault, vaultSupplyAtEpochId);",
-          "675:         require(pointsWithdrawn[epochId][vault][user][token] == 0, \"already claimed\");",
-          "678:         uint256 totalAdditionalReward = rewards[epochId][vault][token];",
-          "681:         uint256 tokensForUser = totalAdditionalReward * userInfo.userEpochTotalPoints / vaultInfo.vaultEpochTotalPoints;",
-          "684:         pointsWithdrawn[epochId][vault][user][token] = userInfo.userEpochTotalPoints;",
-          "686:         emit ClaimReward(epochId, vault, token, tokensForUser, user);",
-          "688:         IERC20(token).safeTransfer(user, tokensForUser);"
-        ]
-      }
-    },
-    {
-      "function": "claimRewardEmitting",
-      "contract": "RewardsManager",
-      "source_file": "/app/repo/src/RewardsManager.sol",
-      "function_range": {
-        "start": 615,
-        "end": 649
-      },
-      "uncovered_code": {
-        "line_range": "628-648",
-        "last_covered_line": 625,
-        "code": [
-          "625: [LAST COVERED]             return; // Nothing to claim",
-          "628:         (uint256 vaultSupplyAtEpochId, ) = _getTotalSupplyAtEpoch(epochId, vault);",
-          "629:         (uint256 startingContractBalance, ) = _getBalanceAtEpoch(epochId, vault, address(this));",
-          "631:         VaultInfo memory vaultInfo = _getVaultNextEpochInfo(epochId, vault, vaultSupplyAtEpochId);",
-          "632:         UserInfo memory thisContractInfo = _getUserNextEpochInfo(epochId, vault, address(this), startingContractBalance);",
-          "635:         require(pointsWithdrawn[epochId][vault][user][token] == 0, \"already claimed\");",
-          "638:         uint256 totalAdditionalReward = rewards[epochId][vault][token];",
-          "641:         uint256 tokensForUser = totalAdditionalReward * userInfo.userEpochTotalPoints / (vaultInfo.vaultEpochTotalPoints - thisContractInfo.userEpochTotalPoints);",
-          "644:         pointsWithdrawn[epochId][vault][user][token] = userInfo.userEpochTotalPoints;",
-          "646:         emit ClaimReward(epochId, vault, token, tokensForUser, user);",
-          "648:         IERC20(token).safeTransfer(user, tokensForUser);"
-        ]
-      }
-    },
-    {
-      "function": "claimRewardReferenceEmitting",
-      "contract": "RewardsManager",
-      "source_file": "/app/repo/src/RewardsManager.sol",
-      "function_range": {
-        "start": 569,
-        "end": 608
-      },
-      "uncovered_code": {
-        "line_range": "586-607",
-        "last_covered_line": 582,
-        "code": [
-          "582: [LAST COVERED]             return;",
-          "586:         uint256 vaultTotalPoints = totalPoints[epochId][vault];",
-          "587:         uint256 thisContractVaultPoints = points[epochId][vault][address(this)];",
-          "591:         uint256 totalAdditionalReward = rewards[epochId][vault][token];",
-          "596:         uint256 tokensForUser = totalAdditionalReward * pointsLeft / (vaultTotalPoints - thisContractVaultPoints);",
-          "601:             pointsWithdrawn[epochId][vault][user][token] += pointsLeft;",
-          "604:         emit ClaimReward(epochId, vault, token, tokensForUser, user);",
-          "607:         IERC20(token).safeTransfer(user, tokensForUser);"
-        ]
-      }
-    },
-    {
       "function": "reap",
       "contract": "RewardsManager",
       "source_file": "/app/repo/src/RewardsManager.sol",
@@ -145,7 +27,8 @@
           "1183:                 vaultSupplyAtEpochId = vaultInfo.vaultTotalSupply;",
           "1186:             unchecked { ++epochId; }"
         ]
-      }
+      },
+      "complexity": 6
     },
     {
       "function": "tear",
@@ -173,7 +56,131 @@
           "1293:                 startingContractBalance = thisContractInfo.balance;",
           "1296:             unchecked { ++epochId; }"
         ]
-      }
+      },
+      "complexity": 6
+    },
+    {
+      "function": "claimBulkTokensOverMultipleEpochs",
+      "contract": "RewardsManager",
+      "source_file": "/app/repo/src/RewardsManager.sol",
+      "function_range": {
+        "start": 699,
+        "end": 766
+      },
+      "uncovered_code": {
+        "line_range": "727-753",
+        "last_covered_line": 723,
+        "code": [
+          "723: [LAST COVERED]                 continue;",
+          "727:             accrueUser(epochId, vault, address(this));",
+          "728:             accrueVault(epochId, vault);",
+          "730:             uint256 vaultTotalPoints = totalPoints[epochId][vault];",
+          "731:             uint256 thisContractVaultPoints = points[epochId][vault][address(this)];",
+          "736:             for(uint256 i; i < tokensLength; ){",
+          "740:                 require(pointsWithdrawn[epochId][vault][user][tokens[i]] == 0, \"already claimed\");",
+          "743:                 uint256 totalAdditionalReward = rewards[epochId][vault][tokens[i]];",
+          "746:                 pointsWithdrawn[epochId][vault][user][tokens[i]] = userPoints;",
+          "748:                 amounts[i] += totalAdditionalReward * userPoints / (vaultTotalPoints - thisContractVaultPoints);",
+          "750:                 unchecked { ++i; }",
+          "753:             unchecked { ++epochId; }"
+        ]
+      },
+      "complexity": 5
+    },
+    {
+      "function": "accrueUser",
+      "contract": "RewardsManager",
+      "source_file": "/app/repo/src/RewardsManager.sol",
+      "function_range": {
+        "start": 382,
+        "end": 416
+      },
+      "uncovered_code": {
+        "line_range": "405-406",
+        "last_covered_line": 401,
+        "code": [
+          "401: [LAST COVERED]         if(timeLeftToAccrue == 0){",
+          "405:             lastUserAccrueTimestamp[epochId][vault][user] = block.timestamp;",
+          "406:             return;"
+        ]
+      },
+      "complexity": 2
+    },
+    {
+      "function": "claimReward",
+      "contract": "RewardsManager",
+      "source_file": "/app/repo/src/RewardsManager.sol",
+      "function_range": {
+        "start": 656,
+        "end": 689
+      },
+      "uncovered_code": {
+        "line_range": "670-688",
+        "last_covered_line": 667,
+        "code": [
+          "667: [LAST COVERED]             return; // Nothing to claim",
+          "670:         (uint256 vaultSupplyAtEpochId, ) = _getTotalSupplyAtEpoch(epochId, vault);",
+          "672:         VaultInfo memory vaultInfo = _getVaultNextEpochInfo(epochId, vault, vaultSupplyAtEpochId);",
+          "675:         require(pointsWithdrawn[epochId][vault][user][token] == 0, \"already claimed\");",
+          "678:         uint256 totalAdditionalReward = rewards[epochId][vault][token];",
+          "681:         uint256 tokensForUser = totalAdditionalReward * userInfo.userEpochTotalPoints / vaultInfo.vaultEpochTotalPoints;",
+          "684:         pointsWithdrawn[epochId][vault][user][token] = userInfo.userEpochTotalPoints;",
+          "686:         emit ClaimReward(epochId, vault, token, tokensForUser, user);",
+          "688:         IERC20(token).safeTransfer(user, tokensForUser);"
+        ]
+      },
+      "complexity": 1
+    },
+    {
+      "function": "claimRewardEmitting",
+      "contract": "RewardsManager",
+      "source_file": "/app/repo/src/RewardsManager.sol",
+      "function_range": {
+        "start": 615,
+        "end": 649
+      },
+      "uncovered_code": {
+        "line_range": "628-648",
+        "last_covered_line": 625,
+        "code": [
+          "625: [LAST COVERED]             return; // Nothing to claim",
+          "628:         (uint256 vaultSupplyAtEpochId, ) = _getTotalSupplyAtEpoch(epochId, vault);",
+          "629:         (uint256 startingContractBalance, ) = _getBalanceAtEpoch(epochId, vault, address(this));",
+          "631:         VaultInfo memory vaultInfo = _getVaultNextEpochInfo(epochId, vault, vaultSupplyAtEpochId);",
+          "632:         UserInfo memory thisContractInfo = _getUserNextEpochInfo(epochId, vault, address(this), startingContractBalance);",
+          "635:         require(pointsWithdrawn[epochId][vault][user][token] == 0, \"already claimed\");",
+          "638:         uint256 totalAdditionalReward = rewards[epochId][vault][token];",
+          "641:         uint256 tokensForUser = totalAdditionalReward * userInfo.userEpochTotalPoints / (vaultInfo.vaultEpochTotalPoints - thisContractInfo.userEpochTotalPoints);",
+          "644:         pointsWithdrawn[epochId][vault][user][token] = userInfo.userEpochTotalPoints;",
+          "646:         emit ClaimReward(epochId, vault, token, tokensForUser, user);",
+          "648:         IERC20(token).safeTransfer(user, tokensForUser);"
+        ]
+      },
+      "complexity": 1
+    },
+    {
+      "function": "claimRewardReferenceEmitting",
+      "contract": "RewardsManager",
+      "source_file": "/app/repo/src/RewardsManager.sol",
+      "function_range": {
+        "start": 569,
+        "end": 608
+      },
+      "uncovered_code": {
+        "line_range": "586-607",
+        "last_covered_line": 582,
+        "code": [
+          "582: [LAST COVERED]             return;",
+          "586:         uint256 vaultTotalPoints = totalPoints[epochId][vault];",
+          "587:         uint256 thisContractVaultPoints = points[epochId][vault][address(this)];",
+          "591:         uint256 totalAdditionalReward = rewards[epochId][vault][token];",
+          "596:         uint256 tokensForUser = totalAdditionalReward * pointsLeft / (vaultTotalPoints - thisContractVaultPoints);",
+          "601:             pointsWithdrawn[epochId][vault][user][token] += pointsLeft;",
+          "604:         emit ClaimReward(epochId, vault, token, tokensForUser, user);",
+          "607:         IERC20(token).safeTransfer(user, tokensForUser);"
+        ]
+      },
+      "complexity": 1
     }
   ],
   "summary": {
