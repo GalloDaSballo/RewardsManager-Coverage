@@ -1,5 +1,6 @@
 {
-  "out/RewardsManager.sol/RewardsManager.json": {
+  ".recon/out/RewardsManager.sol/RewardsManager.json": {
+    "enabled": true,
     "functions": [
       {
         "signature": "accrueUser(uint256,address,address)",
@@ -57,12 +58,12 @@
         "mode": "normal"
       },
       {
-        "signature": "reap(tuple)",
+        "signature": "reap(RewardsManager.OptimizedClaimParams)",
         "actor": "actor",
         "mode": "normal"
       },
       {
-        "signature": "tear(tuple)",
+        "signature": "tear(RewardsManager.OptimizedClaimParams)",
         "actor": "actor",
         "mode": "normal"
       }
