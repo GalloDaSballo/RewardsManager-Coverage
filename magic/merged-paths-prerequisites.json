@@ -1,0 +1,180 @@
+{
+  "rewardsManager_accrueVault": {
+    "prerequisite_functions": [],
+    "paths": [
+      "lastAccruedTimestamp[epochId][vault] == 0 && epochId != 1 && lastAccrueEpoch != 0 && lastKnownTotalSupply == 0 && shouldUpdate && lastAccrueTime < epochData.endTimestamp && lastAccrueTime == 0 && timeLeftToAccrue == 0",
+      "lastAccruedTimestamp[epochId][vault] != 0 && !(shouldUpdate) && lastAccrueTime >= epochData.endTimestamp && timeLeftToAccrue != 0",
+      "lastAccruedTimestamp[epochId][vault] == 0 && epochId == 1 && shouldUpdate && lastAccrueTime < epochData.endTimestamp && lastAccrueTime != 0 && timeLeftToAccrue == 0",
+      "lastAccruedTimestamp[epochId][vault] == 0 && epochId != 1 && lastAccrueEpoch == 0 && shouldUpdate && lastAccrueTime >= epochData.endTimestamp && timeLeftToAccrue == 0",
+      "lastAccruedTimestamp[epochId][vault] == 0 && epochId != 1 && lastAccrueEpoch != 0 && lastKnownTotalSupply != 0 && shouldUpdate && lastAccrueTime >= epochData.endTimestamp && timeLeftToAccrue == 0"
+    ]
+  },
+  "addReward": {
+    "prerequisite_functions": [],
+    "paths": []
+  },
+  "rewardsManager_reap": {
+    "prerequisite_functions": [],
+    "paths": [
+      "lastUserAccrueTimestamp[params.epochStart][params.vault][user] == 0 && params.epochStart != 1 && lastBalanceChangeEpoch == 0 && lastAccruedTimestamp[params.epochStart][params.vault] == 0 && params.epochStart != 1 && lastAccrueEpoch != 0 && lastKnownTotalSupply == 0 && lastBalanceChangeTime != 0 && lastBalanceChangeTime >= epochData.endTimestamp && lastBalanceChangeTime == 0 && lastBalanceChangeTime == 0 && lastAccrueTime != 0 && lastAccrueTime >= epochData.endTimestamp && lastAccrueTime == 0 && lastAccrueTime == 0 && (params.epochStart <= params.epochEnd) && (params.epochEnd < currentEpoch()) && (params.tokens[i] != params.tokens[j]) && (pointsWithdrawn[epochId][params.vault][user][token] == 0) && params.tokens[i].safeTransfer(user, amounts[i])",
+      "lastUserAccrueTimestamp[params.epochStart][params.vault][user] != 0 && lastAccruedTimestamp[params.epochStart][params.vault] != 0 && lastBalanceChangeTime != 0 && lastBalanceChangeTime < epochData.endTimestamp && lastBalanceChangeTime == 0 && lastBalanceChangeTime == 0 && lastAccrueTime != 0 && lastAccrueTime < epochData.endTimestamp && lastAccrueTime == 0 && lastAccrueTime == 0 && (params.epochStart <= params.epochEnd) && (params.epochEnd < currentEpoch()) && (params.tokens[i] != params.tokens[j]) && (pointsWithdrawn[epochId][params.vault][user][token] == 0) && params.tokens[i].safeTransfer(user, amounts[i])",
+      "lastUserAccrueTimestamp[params.epochStart][params.vault][user] == 0 && params.epochStart == 1 && lastAccruedTimestamp[params.epochStart][params.vault] == 0 && params.epochStart == 1 && lastBalanceChangeTime == 0 && lastBalanceChangeTime == 0 && lastBalanceChangeTime == 0 && lastAccrueTime == 0 && lastAccrueTime == 0 && lastAccrueTime == 0 && (params.epochStart <= params.epochEnd) && (params.epochEnd < currentEpoch()) && (params.tokens[i] != params.tokens[j]) && (pointsWithdrawn[epochId][params.vault][user][token] == 0) && params.tokens[i].safeTransfer(user, amounts[i])",
+      "lastUserAccrueTimestamp[params.epochStart][params.vault][user] == 0 && params.epochStart != 1 && lastBalanceChangeEpoch != 0 && lastAccruedTimestamp[params.epochStart][params.vault] == 0 && params.epochStart != 1 && lastAccrueEpoch == 0 && lastBalanceChangeTime == 0 && lastBalanceChangeTime == 0 && lastBalanceChangeTime == 0 && lastAccrueTime == 0 && lastAccrueTime == 0 && lastAccrueTime == 0 && (params.epochStart <= params.epochEnd) && (params.epochEnd < currentEpoch()) && (params.tokens[i] != params.tokens[j]) && (pointsWithdrawn[epochId][params.vault][user][token] == 0) && params.tokens[i].safeTransfer(user, amounts[i])",
+      "lastUserAccrueTimestamp[params.epochStart][params.vault][user] != 0 && lastAccruedTimestamp[params.epochStart][params.vault] == 0 && params.epochStart != 1 && lastAccrueEpoch != 0 && lastKnownTotalSupply != 0 && lastBalanceChangeTime == 0 && lastBalanceChangeTime == 0 && lastBalanceChangeTime == 0 && lastAccrueTime == 0 && lastAccrueTime == 0 && lastAccrueTime == 0 && (params.epochStart <= params.epochEnd) && (params.epochEnd < currentEpoch()) && (params.tokens[i] != params.tokens[j]) && (pointsWithdrawn[epochId][params.vault][user][token] == 0) && params.tokens[i].safeTransfer(user, amounts[i])"
+    ]
+  },
+  "claimReward": {
+    "prerequisite_functions": [
+      "notifyTransfer",
+      "addReward",
+      "helper_warpToNextEpoch"
+    ],
+    "paths": []
+  },
+  "accrueVault": {
+    "prerequisite_functions": [
+      "notifyTransfer"
+    ],
+    "paths": []
+  },
+  "addBulkRewards": {
+    "prerequisite_functions": [],
+    "paths": []
+  },
+  "claimRewardReferenceEmitting": {
+    "prerequisite_functions": [
+      "notifyTransfer",
+      "addReward",
+      "helper_warpToNextEpoch"
+    ],
+    "paths": []
+  },
+  "addBulkRewardsLinearly": {
+    "prerequisite_functions": [],
+    "paths": []
+  },
+  "mockVault_deposit_clamped": {
+    "prerequisite_functions": [],
+    "paths": [
+      "rewardsManager.notifyTransfer(0, user, amount)"
+    ]
+  },
+  "rewardsManager_accrueUser": {
+    "prerequisite_functions": [],
+    "paths": [
+      "lastUserAccrueTimestamp[epochId][vault][user] == 0 && epochId != 1 && lastBalanceChangeEpoch == 0 && shouldUpdate && currentBalance != 0 && lastBalanceChangeTime < epochData.endTimestamp && lastBalanceChangeTime == 0 && timeLeftToAccrue == 0",
+      "lastUserAccrueTimestamp[epochId][vault][user] != 0 && !(shouldUpdate) && currentBalance != 0 && lastBalanceChangeTime >= epochData.endTimestamp && timeLeftToAccrue != 0",
+      "lastUserAccrueTimestamp[epochId][vault][user] == 0 && epochId == 1 && shouldUpdate && currentBalance == 0",
+      "lastUserAccrueTimestamp[epochId][vault][user] == 0 && epochId != 1 && lastBalanceChangeEpoch != 0 && shouldUpdate && currentBalance != 0 && lastBalanceChangeTime < epochData.endTimestamp && lastBalanceChangeTime != 0 && timeLeftToAccrue == 0"
+    ]
+  },
+  "claimRewards": {
+    "prerequisite_functions": [
+      "notifyTransfer",
+      "addReward",
+      "helper_warpToNextEpoch"
+    ],
+    "paths": []
+  },
+  "accrueUser": {
+    "prerequisite_functions": [
+      "notifyTransfer"
+    ],
+    "paths": []
+  },
+  "rewardsManager_tear": {
+    "prerequisite_functions": [],
+    "paths": [
+      "lastUserAccrueTimestamp[params.epochStart][params.vault][user] != 0 && lastAccruedTimestamp[params.epochStart][params.vault] == 0 && params.epochStart != 1 && lastAccrueEpoch != 0 && lastKnownTotalSupply == 0 && lastUserAccrueTimestamp[params.epochStart][params.vault][this] == 0 && params.epochStart != 1 && lastBalanceChangeEpoch == 0 && lastBalanceChangeTime != 0 && lastBalanceChangeTime >= epochData.endTimestamp && lastBalanceChangeTime == 0 && lastBalanceChangeTime == 0 && lastAccrueTime != 0 && lastAccrueTime >= epochData.endTimestamp && lastAccrueTime == 0 && lastAccrueTime == 0 && (params.epochStart <= params.epochEnd) && (params.epochEnd < currentEpoch()) && (params.tokens[i] != params.tokens[j]) && (pointsWithdrawn[epochId][params.vault][user][token] == 0) && params.tokens[i].safeTransfer(user, amounts[i])",
+      "lastUserAccrueTimestamp[params.epochStart][params.vault][user] == 0 && params.epochStart == 1 && lastAccruedTimestamp[params.epochStart][params.vault] != 0 && lastUserAccrueTimestamp[params.epochStart][params.vault][this] != 0 && lastBalanceChangeTime != 0 && lastBalanceChangeTime < epochData.endTimestamp && lastBalanceChangeTime == 0 && lastBalanceChangeTime == 0 && lastAccrueTime != 0 && lastAccrueTime < epochData.endTimestamp && lastAccrueTime == 0 && lastAccrueTime == 0 && (params.epochStart <= params.epochEnd) && (params.epochEnd < currentEpoch()) && (params.tokens[i] != params.tokens[j]) && (pointsWithdrawn[epochId][params.vault][user][token] == 0) && params.tokens[i].safeTransfer(user, amounts[i])",
+      "lastUserAccrueTimestamp[params.epochStart][params.vault][user] != 0 && lastAccruedTimestamp[params.epochStart][params.vault] == 0 && params.epochStart != 1 && lastAccrueEpoch == 0 && lastUserAccrueTimestamp[params.epochStart][params.vault][this] == 0 && params.epochStart != 1 && lastBalanceChangeEpoch != 0 && lastBalanceChangeTime == 0 && lastBalanceChangeTime == 0 && lastBalanceChangeTime == 0 && lastAccrueTime == 0 && lastAccrueTime == 0 && lastAccrueTime == 0 && (params.epochStart <= params.epochEnd) && (params.epochEnd < currentEpoch()) && (params.tokens[i] != params.tokens[j]) && (pointsWithdrawn[epochId][params.vault][user][token] == 0) && params.tokens[i].safeTransfer(user, amounts[i])",
+      "lastUserAccrueTimestamp[params.epochStart][params.vault][user] != 0 && lastAccruedTimestamp[params.epochStart][params.vault] == 0 && params.epochStart != 1 && lastAccrueEpoch != 0 && lastKnownTotalSupply != 0 && lastUserAccrueTimestamp[params.epochStart][params.vault][this] != 0 && lastBalanceChangeTime == 0 && lastBalanceChangeTime == 0 && lastBalanceChangeTime == 0 && lastAccrueTime == 0 && lastAccrueTime == 0 && lastAccrueTime == 0 && (params.epochStart <= params.epochEnd) && (params.epochEnd < currentEpoch()) && (params.tokens[i] != params.tokens[j]) && (pointsWithdrawn[epochId][params.vault][user][token] == 0) && params.tokens[i].safeTransfer(user, amounts[i])"
+    ]
+  },
+  "claimRewardEmitting": {
+    "prerequisite_functions": [
+      "notifyTransfer",
+      "addReward",
+      "helper_warpToNextEpoch"
+    ],
+    "paths": []
+  },
+  "rewardsManager_addBulkRewards": {
+    "prerequisite_functions": [],
+    "paths": [
+      "(totalEpochs == amounts.length) && token.balanceOf(this) && token.safeTransferFrom(msg.sender, this, total) && token.balanceOf(this)"
+    ]
+  },
+  "rewardsManager_claimReward": {
+    "prerequisite_functions": [],
+    "paths": [
+      "lastUserAccrueTimestamp[epochId][vault][user] == 0 && epochId != 1 && lastBalanceChangeEpoch == 0 && lastBalanceChangeTime != 0 && lastBalanceChangeTime >= epochData.endTimestamp && lastBalanceChangeTime == 0 && lastBalanceChangeTime == 0 && userInfo.userEpochTotalPoints != 0 && lastAccruedTimestamp[epochId][vault] == 0 && epochId != 1 && lastAccrueEpoch != 0 && lastKnownTotalSupply == 0 && lastAccrueTime != 0 && lastAccrueTime >= epochData.endTimestamp && lastAccrueTime == 0 && lastAccrueTime == 0 && token.safeTransfer(user, tokensForUser)",
+      "lastUserAccrueTimestamp[epochId][vault][user] != 0 && lastBalanceChangeTime != 0 && lastBalanceChangeTime < epochData.endTimestamp && lastBalanceChangeTime == 0 && lastBalanceChangeTime == 0 && userInfo.userEpochTotalPoints != 0 && lastAccruedTimestamp[epochId][vault] != 0 && lastAccrueTime != 0 && lastAccrueTime < epochData.endTimestamp && lastAccrueTime == 0 && lastAccrueTime == 0 && token.safeTransfer(user, tokensForUser)",
+      "lastUserAccrueTimestamp[epochId][vault][user] == 0 && epochId == 1 && lastBalanceChangeTime == 0 && lastBalanceChangeTime == 0 && lastBalanceChangeTime == 0 && userInfo.userEpochTotalPoints == 0",
+      "lastUserAccrueTimestamp[epochId][vault][user] == 0 && epochId != 1 && lastBalanceChangeEpoch != 0 && lastBalanceChangeTime == 0 && lastBalanceChangeTime == 0 && lastBalanceChangeTime == 0 && userInfo.userEpochTotalPoints != 0 && lastAccruedTimestamp[epochId][vault] == 0 && epochId != 1 && lastAccrueEpoch == 0 && lastAccrueTime == 0 && lastAccrueTime == 0 && lastAccrueTime == 0 && token.safeTransfer(user, tokensForUser)",
+      "lastUserAccrueTimestamp[epochId][vault][user] != 0 && lastBalanceChangeTime == 0 && lastBalanceChangeTime == 0 && lastBalanceChangeTime == 0 && userInfo.userEpochTotalPoints != 0 && lastAccruedTimestamp[epochId][vault] == 0 && epochId != 1 && lastAccrueEpoch != 0 && lastKnownTotalSupply != 0 && lastAccrueTime == 0 && lastAccrueTime == 0 && lastAccrueTime == 0 && token.safeTransfer(user, tokensForUser)"
+    ]
+  },
+  "rewardsManager_claimBulkTokensOverMultipleEpochs": {
+    "prerequisite_functions": [],
+    "paths": [
+      "lastUserAccrueTimestamp[epochId][vault][user] != 0 && shouldUpdate && currentBalance == 0 && lastUserAccrueTimestamp[epochId][vault][this] == 0 && epochId == 1 && shouldUpdate && currentBalance != 0 && lastBalanceChangeTime < epochData.endTimestamp && lastBalanceChangeTime == 0 && timeLeftToAccrue == 0 && lastAccruedTimestamp[epochId][vault] == 0 && epochId != 1 && lastAccrueEpoch != 0 && lastKnownTotalSupply == 0 && shouldUpdate && lastAccrueTime < epochData.endTimestamp && lastAccrueTime == 0 && timeLeftToAccrue == 0 && tokens[i].safeTransfer(user, amounts[i])",
+      "lastUserAccrueTimestamp[epochId][vault][user] != 0 && shouldUpdate && currentBalance == 0 && lastUserAccrueTimestamp[epochId][vault][this] != 0 && !(shouldUpdate) && currentBalance != 0 && lastBalanceChangeTime >= epochData.endTimestamp && timeLeftToAccrue != 0 && lastAccruedTimestamp[epochId][vault] != 0 && !(shouldUpdate) && lastAccrueTime >= epochData.endTimestamp && timeLeftToAccrue != 0 && tokens[i].safeTransfer(user, amounts[i])",
+      "lastUserAccrueTimestamp[epochId][vault][user] != 0 && shouldUpdate && currentBalance == 0 && lastUserAccrueTimestamp[epochId][vault][this] != 0 && shouldUpdate && currentBalance != 0 && lastBalanceChangeTime < epochData.endTimestamp && lastBalanceChangeTime != 0 && timeLeftToAccrue == 0 && lastAccruedTimestamp[epochId][vault] == 0 && epochId != 1 && lastAccrueEpoch == 0 && shouldUpdate && lastAccrueTime < epochData.endTimestamp && lastAccrueTime != 0 && timeLeftToAccrue == 0 && tokens[i].safeTransfer(user, amounts[i])",
+      "lastUserAccrueTimestamp[epochId][vault][user] != 0 && shouldUpdate && currentBalance == 0 && lastUserAccrueTimestamp[epochId][vault][this] != 0 && shouldUpdate && currentBalance == 0 && lastAccruedTimestamp[epochId][vault] == 0 && epochId != 1 && lastAccrueEpoch != 0 && lastKnownTotalSupply != 0 && shouldUpdate && lastAccrueTime >= epochData.endTimestamp && timeLeftToAccrue == 0 && tokens[i].safeTransfer(user, amounts[i])"
+    ]
+  },
+  "tear": {
+    "prerequisite_functions": [
+      "notifyTransfer",
+      "addReward",
+      "helper_warpToNextEpoch",
+      "helper_updateClaimParams",
+      "helper_addTokenToClaimParams"
+    ],
+    "paths": []
+  },
+  "reap": {
+    "prerequisite_functions": [
+      "notifyTransfer",
+      "addReward",
+      "helper_warpToNextEpoch",
+      "helper_updateClaimParams",
+      "helper_addTokenToClaimParams"
+    ],
+    "paths": []
+  },
+  "rewardsManager_claimRewardEmitting": {
+    "prerequisite_functions": [],
+    "paths": [
+      "lastUserAccrueTimestamp[epochId][vault][user] == 0 && epochId != 1 && lastBalanceChangeEpoch == 0 && lastBalanceChangeTime != 0 && lastBalanceChangeTime >= epochData.endTimestamp && lastBalanceChangeTime == 0 && lastBalanceChangeTime == 0 && userInfo.userEpochTotalPoints == 0",
+      "lastUserAccrueTimestamp[epochId][vault][user] != 0 && lastBalanceChangeTime != 0 && lastBalanceChangeTime < epochData.endTimestamp && lastBalanceChangeTime == 0 && lastBalanceChangeTime == 0 && userInfo.userEpochTotalPoints == 0",
+      "lastUserAccrueTimestamp[epochId][vault][user] == 0 && epochId == 1 && lastBalanceChangeTime == 0 && lastBalanceChangeTime == 0 && lastBalanceChangeTime == 0 && userInfo.userEpochTotalPoints == 0",
+      "lastUserAccrueTimestamp[epochId][vault][user] == 0 && epochId != 1 && lastBalanceChangeEpoch != 0 && lastBalanceChangeTime == 0 && lastBalanceChangeTime == 0 && lastBalanceChangeTime == 0 && userInfo.userEpochTotalPoints == 0"
+    ]
+  },
+  "claimBulkTokensOverMultipleEpochs": {
+    "prerequisite_functions": [
+      "notifyTransfer",
+      "addReward",
+      "helper_warpToNextEpoch"
+    ],
+    "paths": []
+  },
+  "notifyTransfer": {
+    "prerequisite_functions": [],
+    "paths": []
+  },
+  "rewardsManager_addReward": {
+    "prerequisite_functions": [],
+    "paths": [
+      "token.balanceOf(this) && token.safeTransferFrom(msg.sender, this, amount) && token.balanceOf(this)"
+    ]
+  },
+  "rewardsManager_addBulkRewardsLinearly": {
+    "prerequisite_functions": [],
+    "paths": [
+      "token.balanceOf(this) && token.safeTransferFrom(msg.sender, this, total) && token.balanceOf(this)"
+    ]
+  }
+}
