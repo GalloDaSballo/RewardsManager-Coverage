@@ -1,14 +1,4 @@
-Compiling 56 files with Solc 0.8.24
-Solc 0.8.24 finished in 5.00s
-Compiler run successful!
-note[unused-import]: unused imports should be removed
- --> test/recon/TargetFunctions.sol:5:9
-  |
-5 | import {vm} from "@chimera/Hevm.sol";
-  |         ^^
-  |
-  = help: https://book.getfoundry.sh/reference/forge/forge-lint#unused-import
-
+No files changed, compilation skipped
 note[unused-import]: unused imports should be removed
  --> test/recon/targets/DoomsdayTargets.sol:5:9
   |
@@ -16,6 +6,14 @@ note[unused-import]: unused imports should be removed
   |         ^^^^^^^^^^^
   |
   = help: https://book.getfoundry.sh/reference/forge/forge-lint#unused-import
+
+note[unaliased-plain-import]: use named imports '{A, B}' or alias 'import ".." as X'
+ --> test/recon/CryticToFoundry.sol:6:8
+  |
+6 | import "forge-std/console2.sol";
+  |        ^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = help: https://book.getfoundry.sh/reference/forge/forge-lint#unaliased-plain-import
 
 note[unused-import]: unused imports should be removed
  --> test/recon/targets/DoomsdayTargets.sol:8:9
@@ -33,13 +31,21 @@ note[unused-import]: unused imports should be removed
    |
    = help: https://book.getfoundry.sh/reference/forge/forge-lint#unused-import
 
-note[mixed-case-variable]: mutable variables should use mixedCase
- --> test/recon/BeforeAfter.sol:9:17
+note[unused-import]: unused imports should be removed
+ --> script/Counter.s.sol:4:17
   |
-9 |         uint256 __ignore__;
-  |                 ^^^^^^^^^^ help: consider using: `_ignore_`
+4 | import {Script, console} from "forge-std/Script.sol";
+  |                 ^^^^^^^
   |
-  = help: https://book.getfoundry.sh/reference/forge/forge-lint#mixed-case-variable
+  = help: https://book.getfoundry.sh/reference/forge/forge-lint#unused-import
+
+note[unused-import]: unused imports should be removed
+ --> test/recon/TargetFunctions.sol:5:9
+  |
+5 | import {vm} from "@chimera/Hevm.sol";
+  |         ^^
+  |
+  = help: https://book.getfoundry.sh/reference/forge/forge-lint#unused-import
 
 note[unused-import]: unused imports should be removed
  --> test/recon/TargetFunctions.sol:8:9
@@ -48,22 +54,6 @@ note[unused-import]: unused imports should be removed
   |         ^^^^^
   |
   = help: https://book.getfoundry.sh/reference/forge/forge-lint#unused-import
-
-note[mixed-case-function]: function names should use mixedCase
-  --> test/recon/BeforeAfter.sol:21:14
-   |
-21 |     function __before() internal {
-   |              ^^^^^^^^ help: consider using: `_before`
-   |
-   = help: https://book.getfoundry.sh/reference/forge/forge-lint#mixed-case-function
-
-note[mixed-case-function]: function names should use mixedCase
-  --> test/recon/BeforeAfter.sol:25:14
-   |
-25 |     function __after() internal {
-   |              ^^^^^^^ help: consider using: `_after`
-   |
-   = help: https://book.getfoundry.sh/reference/forge/forge-lint#mixed-case-function
 
 note[mixed-case-function]: function names should use mixedCase
   --> test/recon/targets/ManagersTargets.sol:28:14
@@ -106,22 +96,6 @@ note[mixed-case-function]: function names should use mixedCase
    = help: https://book.getfoundry.sh/reference/forge/forge-lint#mixed-case-function
 
 note[unused-import]: unused imports should be removed
- --> test/recon/targets/ManagersTargets.sol:5:9
-  |
-5 | import {BeforeAfter} from "../BeforeAfter.sol";
-  |         ^^^^^^^^^^^
-  |
-  = help: https://book.getfoundry.sh/reference/forge/forge-lint#unused-import
-
-note[unused-import]: unused imports should be removed
- --> test/recon/targets/ManagersTargets.sol:7:9
-  |
-7 | import {vm} from "@chimera/Hevm.sol";
-  |         ^^
-  |
-  = help: https://book.getfoundry.sh/reference/forge/forge-lint#unused-import
-
-note[unused-import]: unused imports should be removed
  --> test/recon/targets/AdminTargets.sol:5:9
   |
 5 | import {BeforeAfter} from "../BeforeAfter.sol";
@@ -138,12 +112,12 @@ note[unused-import]: unused imports should be removed
   = help: https://book.getfoundry.sh/reference/forge/forge-lint#unused-import
 
 note[unused-import]: unused imports should be removed
-  --> test/recon/targets/AdminTargets.sol:11:9
-   |
-11 | import {Panic} from "@recon/Panic.sol";
-   |         ^^^^^
-   |
-   = help: https://book.getfoundry.sh/reference/forge/forge-lint#unused-import
+ --> test/recon/targets/ManagersTargets.sol:5:9
+  |
+5 | import {BeforeAfter} from "../BeforeAfter.sol";
+  |         ^^^^^^^^^^^
+  |
+  = help: https://book.getfoundry.sh/reference/forge/forge-lint#unused-import
 
 note[mixed-case-function]: function names should use mixedCase
   --> test/recon/targets/RewardsManagerTargets.sol:28:14
@@ -153,6 +127,22 @@ note[mixed-case-function]: function names should use mixedCase
    |
    = help: https://book.getfoundry.sh/reference/forge/forge-lint#mixed-case-function
 
+note[unused-import]: unused imports should be removed
+  --> test/recon/targets/AdminTargets.sol:11:9
+   |
+11 | import {Panic} from "@recon/Panic.sol";
+   |         ^^^^^
+   |
+   = help: https://book.getfoundry.sh/reference/forge/forge-lint#unused-import
+
+note[unused-import]: unused imports should be removed
+ --> test/recon/targets/ManagersTargets.sol:7:9
+  |
+7 | import {vm} from "@chimera/Hevm.sol";
+  |         ^^
+  |
+  = help: https://book.getfoundry.sh/reference/forge/forge-lint#unused-import
+
 note[mixed-case-function]: function names should use mixedCase
   --> test/recon/targets/RewardsManagerTargets.sol:32:14
    |
@@ -160,22 +150,6 @@ note[mixed-case-function]: function names should use mixedCase
    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider using: `rewardsManagerAddBulkRewards`
    |
    = help: https://book.getfoundry.sh/reference/forge/forge-lint#mixed-case-function
-
-note[unaliased-plain-import]: use named imports '{A, B}' or alias 'import ".." as X'
-  --> test/recon/Setup.sol:16:8
-   |
-16 | import "src/RewardsManager.sol";
-   |        ^^^^^^^^^^^^^^^^^^^^^^^^
-   |
-   = help: https://book.getfoundry.sh/reference/forge/forge-lint#unaliased-plain-import
-
-note[unaliased-plain-import]: use named imports '{A, B}' or alias 'import ".." as X'
- --> test/recon/CryticToFoundry.sol:6:8
-  |
-6 | import "forge-std/console2.sol";
-  |        ^^^^^^^^^^^^^^^^^^^^^^^^
-  |
-  = help: https://book.getfoundry.sh/reference/forge/forge-lint#unaliased-plain-import
 
 note[mixed-case-function]: function names should use mixedCase
   --> test/recon/targets/RewardsManagerTargets.sol:36:14
@@ -185,29 +159,29 @@ note[mixed-case-function]: function names should use mixedCase
    |
    = help: https://book.getfoundry.sh/reference/forge/forge-lint#mixed-case-function
 
-note[mixed-case-function]: function names should use mixedCase
-  --> test/recon/targets/RewardsManagerTargets.sol:40:14
+note[mixed-case-variable]: mutable variables should use mixedCase
+ --> test/recon/BeforeAfter.sol:9:17
+  |
+9 |         uint256 __ignore__;
+  |                 ^^^^^^^^^^ help: consider using: `_ignore_`
+  |
+  = help: https://book.getfoundry.sh/reference/forge/forge-lint#mixed-case-variable
+
+note[unaliased-plain-import]: use named imports '{A, B}' or alias 'import ".." as X'
+  --> test/recon/Setup.sol:16:8
    |
-40 |     function rewardsManager_addReward(uint256 epochId, address vault, address token, uint256 amount) public asActor {
-   |              ^^^^^^^^^^^^^^^^^^^^^^^^ help: consider using: `rewardsManagerAddReward`
+16 | import "src/RewardsManager.sol";
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^
    |
-   = help: https://book.getfoundry.sh/reference/forge/forge-lint#mixed-case-function
+   = help: https://book.getfoundry.sh/reference/forge/forge-lint#unaliased-plain-import
 
 note[mixed-case-function]: function names should use mixedCase
-  --> test/recon/targets/RewardsManagerTargets.sol:44:14
+  --> test/recon/BeforeAfter.sol:21:14
    |
-44 | ...ion rewardsManager_claimBulkTokensOverMultipleEpochs(uint256 epochStart, uint256 epochEnd, address vault, address[] memory tokens...
-   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider using: `rewardsManagerClaimBulkTokensOverMultipleEpochs`
+21 |     function __before() internal {
+   |              ^^^^^^^^ help: consider using: `_before`
    |
    = help: https://book.getfoundry.sh/reference/forge/forge-lint#mixed-case-function
-
-note[unused-import]: unused imports should be removed
- --> script/Counter.s.sol:4:17
-  |
-4 | import {Script, console} from "forge-std/Script.sol";
-  |                 ^^^^^^^
-  |
-  = help: https://book.getfoundry.sh/reference/forge/forge-lint#unused-import
 
 note[named-struct-fields]: prefer initializing structs with named fields
    --> src/RewardsManager.sol:148:20
@@ -218,10 +192,50 @@ note[named-struct-fields]: prefer initializing structs with named fields
     = help: https://book.getfoundry.sh/reference/forge/forge-lint#named-struct-fields
 
 note[mixed-case-function]: function names should use mixedCase
+   --> test/recon/Setup.sol:119:14
+    |
+119 |     function helper_deployVault() public {
+    |              ^^^^^^^^^^^^^^^^^^ help: consider using: `helperDeployVault`
+    |
+    = help: https://book.getfoundry.sh/reference/forge/forge-lint#mixed-case-function
+
+note[mixed-case-function]: function names should use mixedCase
+  --> test/recon/targets/RewardsManagerTargets.sol:40:14
+   |
+40 |     function rewardsManager_addReward(uint256 epochId, address vault, address token, uint256 amount) public asActor {
+   |              ^^^^^^^^^^^^^^^^^^^^^^^^ help: consider using: `rewardsManagerAddReward`
+   |
+   = help: https://book.getfoundry.sh/reference/forge/forge-lint#mixed-case-function
+
+note[mixed-case-function]: function names should use mixedCase
+   --> test/recon/Setup.sol:128:14
+    |
+128 |     function helper_warpToNextEpoch() public {
+    |              ^^^^^^^^^^^^^^^^^^^^^^ help: consider using: `helperWarpToNextEpoch`
+    |
+    = help: https://book.getfoundry.sh/reference/forge/forge-lint#mixed-case-function
+
+note[mixed-case-function]: function names should use mixedCase
+  --> test/recon/targets/RewardsManagerTargets.sol:44:14
+   |
+44 | ...ion rewardsManager_claimBulkTokensOverMultipleEpochs(uint256 epochStart, uint256 epochEnd, address vault, address[] memory tokens...
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider using: `rewardsManagerClaimBulkTokensOverMultipleEpochs`
+   |
+   = help: https://book.getfoundry.sh/reference/forge/forge-lint#mixed-case-function
+
+note[mixed-case-function]: function names should use mixedCase
   --> test/recon/targets/RewardsManagerTargets.sol:48:14
    |
 48 |     function rewardsManager_claimReward(uint256 epochId, address vault, address token, address user) public asActor {
    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider using: `rewardsManagerClaimReward`
+   |
+   = help: https://book.getfoundry.sh/reference/forge/forge-lint#mixed-case-function
+
+note[mixed-case-function]: function names should use mixedCase
+  --> test/recon/BeforeAfter.sol:25:14
+   |
+25 |     function __after() internal {
+   |              ^^^^^^^ help: consider using: `_after`
    |
    = help: https://book.getfoundry.sh/reference/forge/forge-lint#mixed-case-function
 
@@ -234,6 +248,14 @@ note[mixed-case-function]: function names should use mixedCase
    = help: https://book.getfoundry.sh/reference/forge/forge-lint#mixed-case-function
 
 note[mixed-case-function]: function names should use mixedCase
+   --> test/recon/Setup.sol:135:14
+    |
+135 |     function helper_warpForward(uint256 secondsToWarp) public {
+    |              ^^^^^^^^^^^^^^^^^^ help: consider using: `helperWarpForward`
+    |
+    = help: https://book.getfoundry.sh/reference/forge/forge-lint#mixed-case-function
+
+note[mixed-case-function]: function names should use mixedCase
   --> test/recon/targets/RewardsManagerTargets.sol:56:14
    |
 56 |     function rewardsManager_claimRewardReferenceEmitting(uint256 epochId, address vault, address token, address user) public asActor {
@@ -242,12 +264,28 @@ note[mixed-case-function]: function names should use mixedCase
    = help: https://book.getfoundry.sh/reference/forge/forge-lint#mixed-case-function
 
 note[mixed-case-function]: function names should use mixedCase
+   --> test/recon/Setup.sol:150:14
+    |
+150 |     function helper_updateClaimParams(uint256 epochStart, uint256 epochEnd, uint8 vaultIndex) public {
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^ help: consider using: `helperUpdateClaimParams`
+    |
+    = help: https://book.getfoundry.sh/reference/forge/forge-lint#mixed-case-function
+
+note[mixed-case-function]: function names should use mixedCase
   --> test/recon/targets/RewardsManagerTargets.sol:60:14
    |
 60 |     function rewardsManager_claimRewards(uint256[] memory epochsToClaim, address[] memory vaults, address[] memory tokens, address[]...
    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider using: `rewardsManagerClaimRewards`
    |
    = help: https://book.getfoundry.sh/reference/forge/forge-lint#mixed-case-function
+
+note[mixed-case-function]: function names should use mixedCase
+   --> test/recon/Setup.sol:170:14
+    |
+170 |     function helper_addTokenToClaimParams(address token) public {
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider using: `helperAddTokenToClaimParams`
+    |
+    = help: https://book.getfoundry.sh/reference/forge/forge-lint#mixed-case-function
 
 note[mixed-case-function]: function names should use mixedCase
   --> test/recon/targets/RewardsManagerTargets.sol:64:14
@@ -273,6 +311,14 @@ note[mixed-case-function]: function names should use mixedCase
    |
    = help: https://book.getfoundry.sh/reference/forge/forge-lint#mixed-case-function
 
+note[mixed-case-function]: function names should use mixedCase
+   --> test/recon/Setup.sol:189:14
+    |
+189 |     function helper_clearClaimParamsTokens() public {
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider using: `helperClearClaimParamsTokens`
+    |
+    = help: https://book.getfoundry.sh/reference/forge/forge-lint#mixed-case-function
+
 note[unused-import]: unused imports should be removed
  --> test/recon/targets/RewardsManagerTargets.sol:5:9
   |
@@ -296,4 +342,18 @@ note[unused-import]: unused imports should be removed
    |         ^^^^^
    |
    = help: https://book.getfoundry.sh/reference/forge/forge-lint#unused-import
+
+warning[unsafe-typecast]: typecasts that can truncate values should be checked
+  --> test/recon/Setup.sol:88:19
+   |
+88 |         _newAsset(uint8(DECIMALS));
+   |                   ^^^^^^^^^^^^^^^
+   |
+   = note: consider disabling this lint if you're certain the cast is safe
+           
+           // casting to 'uint8' is safe because [explain why]
+           // forge-lint: disable-next-line(unsafe-typecast)
+           
+           
+   = help: https://book.getfoundry.sh/reference/forge/forge-lint#unsafe-typecast
 

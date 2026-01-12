@@ -1,0 +1,101 @@
+[2026-01-12 20:59:35.66] Compiling `.`... WARNING: Slither was explicitly disabled. Echidna uses Slither (https://github.com/crytic/slither) to perform source analysis, which makes fuzzing more effective. You should enable it.
+Done! (9.253606166s)
+Analyzing contract: /app/repo/test/recon/CryticTester.sol:CryticTester
+Loaded 0 transaction sequences from echidna/reproducers
+Loaded 0 transaction sequences from echidna/coverage
+[2026-01-12 20:59:46.55] INFO: Performing RPC: <EVM.Query: fetch contract 0x00000000000000000000000000000002fFffFffDEmptyBase>
+[2026-01-12 20:59:46.55] ERROR: Requested RPC but it is not configured: <EVM.Query: fetch contract 0x00000000000000000000000000000002fFffFffDEmptyBase>
+[2026-01-12 20:59:46.56] INFO: Performing RPC: <EVM.Query: fetch contract 0x0000000000000000000000000000000000000000EmptyBase>
+[2026-01-12 20:59:46.56] ERROR: Requested RPC but it is not configured: <EVM.Query: fetch contract 0x0000000000000000000000000000000000000000EmptyBase>
+[2026-01-12 20:59:46.60] INFO: Performing RPC: <EVM.Query: fetch contract 0x00000000000000000000000000000001fffffffEEmptyBase>
+[2026-01-12 20:59:46.60] ERROR: Requested RPC but it is not configured: <EVM.Query: fetch contract 0x00000000000000000000000000000001fffffffEEmptyBase>
+[2026-01-12 20:59:46.61] INFO: Performing RPC: <EVM.Query: fetch contract 0x00000000000000000000000000000000FFFFfFFFEmptyBase>
+[2026-01-12 20:59:46.61] ERROR: Requested RPC but it is not configured: <EVM.Query: fetch contract 0x00000000000000000000000000000000FFFFfFFFEmptyBase>
+[2026-01-12 20:59:46.75] [Worker 3] New coverage: 14996 instr, 4 contracts, 1 seqs in corpus
+[2026-01-12 20:59:46.76] [Worker 1] New coverage: 14996 instr, 4 contracts, 2 seqs in corpus
+[2026-01-12 20:59:46.77] [Worker 2] New coverage: 14996 instr, 4 contracts, 3 seqs in corpus
+[2026-01-12 20:59:46.79] [Worker 0] New coverage: 14996 instr, 4 contracts, 4 seqs in corpus
+[2026-01-12 20:59:46.93] [Worker 0] New coverage: 15401 instr, 4 contracts, 5 seqs in corpus
+[2026-01-12 20:59:46.96] [Worker 3] New coverage: 15495 instr, 4 contracts, 6 seqs in corpus
+[2026-01-12 20:59:47.04] [Worker 1] New coverage: 15495 instr, 4 contracts, 7 seqs in corpus
+[2026-01-12 20:59:47.10] INFO: Performing RPC: <EVM.Query: fetch contract 0x03A6a84cD762D9707A21605b548aaaB891562aAbEmptyBase>
+[2026-01-12 20:59:47.10] ERROR: Requested RPC but it is not configured: <EVM.Query: fetch contract 0x03A6a84cD762D9707A21605b548aaaB891562aAbEmptyBase>
+[2026-01-12 20:59:47.40]  Saved reproducer to echidna/coverage/2736361611921799864.txt
+[2026-01-12 20:59:47.44] [Worker 1] New coverage: 15498 instr, 4 contracts, 8 seqs in corpus
+[2026-01-12 20:59:47.73] [Worker 1] New coverage: 15508 instr, 4 contracts, 9 seqs in corpus
+[2026-01-12 20:59:47.79] INFO: Performing RPC: <EVM.Query: fetch contract 0x5991A2dF15A8F6A256D3Ec51E99254Cd3fb576A9EmptyBase>
+[2026-01-12 20:59:47.79] ERROR: Requested RPC but it is not configured: <EVM.Query: fetch contract 0x5991A2dF15A8F6A256D3Ec51E99254Cd3fb576A9EmptyBase>
+[2026-01-12 20:59:47.80] INFO: Performing RPC: <EVM.Query: fetch contract 0xa0Cb889707d426A7A386870A03bc70d1b0697598EmptyBase>
+[2026-01-12 20:59:47.80] ERROR: Requested RPC but it is not configured: <EVM.Query: fetch contract 0xa0Cb889707d426A7A386870A03bc70d1b0697598EmptyBase>
+[2026-01-12 20:59:48.11]  Saved reproducer to echidna/coverage/6443512087919584403.txt
+[2026-01-12 20:59:48.68]  Saved reproducer to echidna/coverage/3323215394425169059.txt
+[2026-01-12 20:59:48.76] [Worker 3] New coverage: 15543 instr, 4 contracts, 10 seqs in corpus
+[2026-01-12 20:59:48.87] [Worker 2] New coverage: 15679 instr, 4 contracts, 11 seqs in corpus
+[2026-01-12 20:59:48.91] [Worker 3] New coverage: 15679 instr, 4 contracts, 12 seqs in corpus
+[2026-01-12 20:59:49.09] INFO: Performing RPC: <EVM.Query: fetch contract 0x1d1499e622D69689cdf9004d05Ec547d650Ff211EmptyBase>
+[2026-01-12 20:59:49.09] ERROR: Requested RPC but it is not configured: <EVM.Query: fetch contract 0x1d1499e622D69689cdf9004d05Ec547d650Ff211EmptyBase>
+[2026-01-12 20:59:49.27] [Worker 3] New coverage: 15762 instr, 4 contracts, 13 seqs in corpus
+[2026-01-12 20:59:49.49]  Saved reproducer to echidna/coverage/1652206671041187930.txt
+[2026-01-12 20:59:49.54] INFO: Performing RPC: <EVM.Query: fetch contract 0xA4AD4f68d0b91CFD19687c881e50f3A00242828cEmptyBase>
+[2026-01-12 20:59:49.54] ERROR: Requested RPC but it is not configured: <EVM.Query: fetch contract 0xA4AD4f68d0b91CFD19687c881e50f3A00242828cEmptyBase>
+[2026-01-12 20:59:49.55] [status] tests: 0/1, fuzzing: 5811/50000, values: [], cov: 15762, corpus: 13, gas/s: 4279131529
+[2026-01-12 20:59:49.79] [Worker 3] New coverage: 15770 instr, 4 contracts, 14 seqs in corpus
+[2026-01-12 20:59:50.09]  Saved reproducer to echidna/coverage/1029518517552541130.txt
+[2026-01-12 20:59:50.20] INFO: Performing RPC: <EVM.Query: fetch contract 0xD6BbDE9174b1CdAa358d2Cf4D57D1a9F7178FBfFEmptyBase>
+[2026-01-12 20:59:50.20] ERROR: Requested RPC but it is not configured: <EVM.Query: fetch contract 0xD6BbDE9174b1CdAa358d2Cf4D57D1a9F7178FBfFEmptyBase>
+[2026-01-12 20:59:50.73]  Saved reproducer to echidna/coverage/624847337187605570.txt
+[2026-01-12 20:59:51.26]  Saved reproducer to echidna/coverage/603469157336344513.txt
+[2026-01-12 20:59:52.03]  Saved reproducer to echidna/coverage/6307258905393243965.txt
+[2026-01-12 20:59:52.49]  Saved reproducer to echidna/coverage/2003472475912918072.txt
+[2026-01-12 20:59:52.57] [status] tests: 0/1, fuzzing: 11983/50000, values: [], cov: 15770, corpus: 14, gas/s: 4287967537
+[2026-01-12 20:59:52.69] INFO: Performing RPC: <EVM.Query: fetch contract 0x212224D2F2d262cd093eE13240ca4873fcCBbA3CEmptyBase>
+[2026-01-12 20:59:52.69] ERROR: Requested RPC but it is not configured: <EVM.Query: fetch contract 0x212224D2F2d262cd093eE13240ca4873fcCBbA3CEmptyBase>
+[2026-01-12 20:59:53.00]  Saved reproducer to echidna/coverage/8777513523271754604.txt
+[2026-01-12 20:59:53.06] INFO: Performing RPC: <EVM.Query: fetch contract 0x15cF58144EF33af1e14b5208015d11F9143E27b9EmptyBase>
+[2026-01-12 20:59:53.06] ERROR: Requested RPC but it is not configured: <EVM.Query: fetch contract 0x15cF58144EF33af1e14b5208015d11F9143E27b9EmptyBase>
+[2026-01-12 20:59:53.69]  Saved reproducer to echidna/coverage/2125539135461653618.txt
+[2026-01-12 20:59:53.73] [Worker 2] New coverage: 15789 instr, 4 contracts, 15 seqs in corpus
+[2026-01-12 20:59:54.07] [Worker 1] New coverage: 15813 instr, 4 contracts, 16 seqs in corpus
+[2026-01-12 20:59:54.13] [Worker 3] New coverage: 15813 instr, 4 contracts, 17 seqs in corpus
+[2026-01-12 20:59:54.17]  Saved reproducer to echidna/coverage/2749667126436810502.txt
+[2026-01-12 20:59:54.77]  Saved reproducer to echidna/coverage/2531627803888386348.txt
+[2026-01-12 20:59:55.50]  Saved reproducer to echidna/coverage/5043731562110367815.txt
+[2026-01-12 20:59:55.59] [status] tests: 0/1, fuzzing: 17864/50000, values: [], cov: 15813, corpus: 17, gas/s: 3846608826
+[2026-01-12 20:59:55.71] [Worker 3] New coverage: 15816 instr, 4 contracts, 18 seqs in corpus
+[2026-01-12 20:59:56.10]  Saved reproducer to echidna/coverage/4319610116125470454.txt
+[2026-01-12 20:59:56.71]  Saved reproducer to echidna/coverage/7574671132472360861.txt
+[2026-01-12 20:59:56.87] [Worker 2] New coverage: 15835 instr, 4 contracts, 19 seqs in corpus
+[2026-01-12 20:59:57.12] INFO: Performing RPC: <EVM.Query: fetch contract 0xc7183455a4C133Ae270771860664b6B7ec320bB1EmptyBase>
+[2026-01-12 20:59:57.12] ERROR: Requested RPC but it is not configured: <EVM.Query: fetch contract 0xc7183455a4C133Ae270771860664b6B7ec320bB1EmptyBase>
+[2026-01-12 20:59:57.38]  Saved reproducer to echidna/coverage/5902270226735127851.txt
+[2026-01-12 20:59:57.96]  Saved reproducer to echidna/coverage/4555693280513429496.txt
+[2026-01-12 20:59:57.96] [Worker 2] New coverage: 16198 instr, 4 contracts, 20 seqs in corpus
+[2026-01-12 20:59:58.49]  Saved reproducer to echidna/coverage/4222233205616674923.txt
+[2026-01-12 20:59:58.60] [status] tests: 0/1, fuzzing: 23516/50000, values: [], cov: 16198, corpus: 20, gas/s: 3883278675
+[2026-01-12 20:59:59.25]  Saved reproducer to echidna/coverage/660102078481124250.txt
+[2026-01-12 21:00:01.61] [status] tests: 0/1, fuzzing: 29572/50000, values: [], cov: 16198, corpus: 20, gas/s: 4164473802
+[2026-01-12 21:00:03.58] INFO: Performing RPC: <EVM.Query: fetch contract 0x2a07706473244BC757E10F2a9E86fB532828afe3EmptyBase>
+[2026-01-12 21:00:03.58] ERROR: Requested RPC but it is not configured: <EVM.Query: fetch contract 0x2a07706473244BC757E10F2a9E86fB532828afe3EmptyBase>
+[2026-01-12 21:00:04.62] [status] tests: 0/1, fuzzing: 35871/50000, values: [], cov: 16198, corpus: 20, gas/s: 4404114480
+[2026-01-12 21:00:07.63] [status] tests: 0/1, fuzzing: 42175/50000, values: [], cov: 16198, corpus: 20, gas/s: 4540634532
+[2026-01-12 21:00:10.02] [Worker 0] Test limit reached. Stopping.
+[2026-01-12 21:00:10.33] [Worker 1] Test limit reached. Stopping.
+[2026-01-12 21:00:10.35] [Worker 3] Test limit reached. Stopping.
+[2026-01-12 21:00:10.63] [status] tests: 0/1, fuzzing: 48514/50000, values: [], cov: 16198, corpus: 20, gas/s: 4371283389
+[2026-01-12 21:00:11.10] [Worker 2] New coverage: 16213 instr, 4 contracts, 21 seqs in corpus
+[2026-01-12 21:00:11.30]  Saved reproducer to echidna/coverage/6885433413765344227.txt
+[2026-01-12 21:00:11.52] [Worker 2] New coverage: 16310 instr, 4 contracts, 22 seqs in corpus
+[2026-01-12 21:00:11.74]  Saved reproducer to echidna/coverage/8985124846930345695.txt
+[2026-01-12 21:00:12.32] [Worker 2] Test limit reached. Stopping.
+[2026-01-12 21:00:12.32] [status] tests: 0/1, fuzzing: 50129/50000, values: [], cov: 16310, corpus: 22, gas/s: 1722018342
+
+
+Unique instructions: 16310
+Unique codehashes: 4
+Corpus size: 22
+Seed: 2543521892965303548
+Total calls: 50129
+
+[2026-01-12 21:00:12.32] Saving test reproducers... Done! (0.000001226s)
+[2026-01-12 21:00:12.32] Saving corpus... Done! (11.571047972s)
+[2026-01-12 21:00:23.89] Saving coverage... Done! (0.862075747s)

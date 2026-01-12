@@ -1,0 +1,20 @@
+[
+  {
+    "contract": "RewardsManager",
+    "target_functions": [
+      "accrueUser",
+      "accrueVault",
+      "addBulkRewards",
+      "addBulkRewardsLinearly",
+      "addReward",
+      "claimBulkTokensOverMultipleEpochs",
+      "claimReward",
+      "claimRewardEmitting",
+      "claimRewardReferenceEmitting",
+      "claimRewards",
+      "notifyTransfer",
+      "reap",
+      "tear"
+    ]
+  }
+]
