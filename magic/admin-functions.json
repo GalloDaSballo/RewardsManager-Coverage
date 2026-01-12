@@ -1,0 +1,4 @@
+{
+  "analysis_notes": "RewardsManager is a permissionless contract with no explicit access control. No functions have owner/admin/privileged role checks. All functions can be called by any address. The notifyTransfer function is architecturally meant to be called by vaults (as msg.sender), but this is enforced by design convention, not by code.",
+  "admin_functions": []
+}
