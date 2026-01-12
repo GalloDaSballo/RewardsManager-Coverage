@@ -1,0 +1,11 @@
+{
+  "timestamp": "1768256972",
+  "lcov_file": "echidna/covered.1768256972.lcov",
+  "missing_coverage": [],
+  "summary": {
+    "functions_analyzed": 32,
+    "functions_with_missing_coverage": 0,
+    "uncovered_sections": 0,
+    "full_coverage": true
+  }
+}
