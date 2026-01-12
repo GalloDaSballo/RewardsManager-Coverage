@@ -1,0 +1,171 @@
+{
+  "version": "2.0.0",
+  "architecture_reasoning": {
+    "pattern_identified": "Passive accounting system - RewardsManager is a singleton contract that tracks external vault balances via notifyTransfer() calls. Any contract can act as a 'vault' by calling notifyTransfer. The vault address is determined by msg.sender. Epoch-based time-weighted rewards distribution with points = balance * time.",
+    "complexity_choice": "moderate",
+    "instance_counts": {
+      "description": "Deploy RewardsManager singleton in setup. Deploy MockVault instances via helper function to simulate multiple vaults calling notifyTransfer.",
+      "choices": [
+        {
+          "contract": "RewardsManager",
+          "deploy_in_setup": 1,
+          "has_helper_deploy": false,
+          "config_variations": [],
+          "audit_reason": "@audit RewardsManager is a singleton accounting system - only one instance makes sense. Multiple instances would not interact."
+        },
+        {
+          "contract": "MockVault",
+          "deploy_in_setup": 1,
+          "has_helper_deploy": true,
+          "config_variations": ["different reward token addresses", "different user sets"],
+          "audit_reason": "@audit Multiple vaults allow testing cross-vault interactions, different reward distributions, and vault-specific edge cases. Vaults are identified by msg.sender in notifyTransfer calls."
+        }
+      ]
+    },
+    "scenarios_covered": [
+      "Single user deposits/withdrawals within epochs",
+      "Multiple users competing for rewards in same vault",
+      "Time-weighted point accrual across epoch boundaries",
+      "Reward addition and claiming for past epochs",
+      "Multiple vaults with independent reward tracking",
+      "Bulk reward claiming across multiple epochs"
+    ],
+    "scenarios_NOT_covered": [
+      "Fee-on-transfer token behavior (requires special mock, keeping simple)",
+      "Self-emitting vaults where vault==reward token (complex edge case)",
+      "Very long epoch chains (100+ epochs) due to gas limits in testing"
+    ],
+    "trade_off_summary": "@audit Chose moderate complexity: 1 RewardsManager + dynamic MockVault deployments + standard ERC20 rewards. This covers the core value flows without over-engineering. Self-emitting vault tests deferred as they require special handling."
+  },
+  "decisions": {
+    "dynamic_deployments": [
+      {
+        "name": "vaults",
+        "contract": "MockVault",
+        "deploy_in_setup": 1,
+        "helper_function": "helper_deployVault()",
+        "helper_params": [],
+        "needs_registration": false,
+        "registration_call": null,
+        "reason": "@audit Vaults are identified by msg.sender when calling notifyTransfer. Multiple vaults allow testing isolated reward pools and cross-vault user behavior. MockVault wraps notifyTransfer calls so the vault address is the MockVault contract, not the test contract."
+      }
+    ],
+    "custom_mocks_needed": [
+      {
+        "name": "MockVault",
+        "mock_contract": "MockVault",
+        "reason": "@audit Need a MockVault that calls rewardsManager.notifyTransfer() so that msg.sender is the vault address, not the test contract. This simulates real vault integrations where vaults report balance changes."
+      }
+    ],
+    "tokens": [
+      {
+        "name": "rewardToken",
+        "role": "Primary reward token distributed to users",
+        "use_asset_manager": true,
+        "custom_mock": null,
+        "reason": "@audit Standard ERC20 is sufficient for reward distribution. Using AssetManager allows fuzzer to switch between multiple reward tokens."
+      }
+    ],
+    "time_sensitive": {
+      "needs_warp": true,
+      "reason": "@audit RewardsManager is heavily time-dependent. Epochs are 604800 seconds (1 week). Points accrue as balance * time. Claims only allowed for past epochs. Time warping is essential to test: (1) epoch transitions, (2) partial epoch accruals, (3) claiming after epoch end, (4) multi-epoch reward accumulation."
+    },
+    "multi_user": {
+      "additional_actors_count": 1,
+      "needs_private_key": false,
+      "reason": "@audit Need 2 actors total (address(this) + 1) to test: (1) transfers between users via notifyTransfer, (2) competing users claiming from same reward pool, (3) different users with different point accruals. No permit functionality detected."
+    },
+    "proxy_deployment": null,
+    "struct_params": [
+      {
+        "struct_type": "RewardsManager.OptimizedClaimParams",
+        "variable_name": "optimizedClaimParams",
+        "mode": "single",
+        "reason": "@audit OptimizedClaimParams is passed to reap() and tear() functions. Fuzzer struggles with struct params containing dynamic arrays (tokens[]). Store a single config and update it via helper functions. Single mode is sufficient as the params are just epoch range + vault + tokens to claim."
+      }
+    ],
+    "post_deploy_actions": [
+      {
+        "action": "add_initial_actor",
+        "description": "Add one additional actor for multi-user testing",
+        "audit_reason": "@audit Need 2nd actor to test transfers and competing reward claims"
+      },
+      {
+        "action": "deploy_initial_vault",
+        "description": "Deploy first MockVault instance and add to deployedVaults array",
+        "audit_reason": "@audit Need at least one vault to start testing. Additional vaults can be deployed via helper function."
+      },
+      {
+        "action": "deploy_reward_token",
+        "description": "Deploy initial reward token via AssetManager",
+        "audit_reason": "@audit Need at least one reward token for reward distribution tests"
+      },
+      {
+        "action": "set_token_approvals",
+        "description": "Approve rewardsManager to spend actor tokens for addReward calls",
+        "audit_reason": "@audit addReward uses safeTransferFrom - actors need to approve rewardsManager to add rewards"
+      },
+      {
+        "action": "mint_initial_tokens",
+        "description": "Mint reward tokens to actors for testing",
+        "audit_reason": "@audit Actors need token balances to add rewards via addReward functions"
+      }
+    ]
+  },
+  "helper_functions_needed": [
+    {
+      "type": "dynamic_getter",
+      "name": "_getDeployedVault",
+      "signature": "function _getDeployedVault(uint8 index) internal view returns (MockVault)",
+      "description": "Returns vault from deployedVaults array using modulo for safe indexing",
+      "audit_reason": "@audit Allows fuzzer to select different vaults via bounded index"
+    },
+    {
+      "type": "helper_deploy",
+      "name": "helper_deployVault",
+      "signature": "function helper_deployVault() public",
+      "description": "Deploys new MockVault pointing to rewardsManager, pushes to deployedVaults array",
+      "audit_reason": "@audit Lets fuzzer control when and how many vaults exist"
+    },
+    {
+      "type": "time_helper",
+      "name": "helper_warpToNextEpoch",
+      "signature": "function helper_warpToNextEpoch() public",
+      "description": "Warps time forward by SECONDS_PER_EPOCH (604800 seconds)",
+      "audit_reason": "@audit Essential for testing epoch transitions and claim eligibility"
+    },
+    {
+      "type": "time_helper",
+      "name": "helper_warpForward",
+      "signature": "function helper_warpForward(uint256 secondsToWarp) public",
+      "description": "Warps time forward by bounded amount (capped at reasonable max)",
+      "audit_reason": "@audit Allows testing partial epoch accruals and time-weighted point calculations"
+    },
+    {
+      "type": "struct_helper",
+      "name": "helper_updateClaimParams",
+      "signature": "function helper_updateClaimParams(uint256 epochStart, uint256 epochEnd, uint8 vaultIndex) public",
+      "description": "Updates the stored OptimizedClaimParams struct with new epoch range and vault",
+      "audit_reason": "@audit Allows fuzzer to configure claim params without struggling with struct generation"
+    },
+    {
+      "type": "struct_helper",
+      "name": "helper_addTokenToClaimParams",
+      "signature": "function helper_addTokenToClaimParams(address token) public",
+      "description": "Adds a token to the tokens array in OptimizedClaimParams",
+      "audit_reason": "@audit Dynamic arrays in structs are hard to fuzz - build incrementally"
+    }
+  ],
+  "audit_notes": [
+    "@audit ARCHITECTURE: RewardsManager is a passive singleton - it doesn't deploy vaults, it just tracks balances when vaults call notifyTransfer. This means we need MockVault contracts that act as the msg.sender.",
+    "@audit CHOSE moderate complexity because: (1) single RewardsManager makes sense architecturally, (2) multiple vaults provide meaningful state exploration, (3) time manipulation is critical for epoch-based logic.",
+    "@audit NOT TESTING: Fee-on-transfer tokens - would require custom mock and addBulkRewards explicitly rejects them. Only addReward supports fee-on-transfer. Keeping token simple for initial coverage.",
+    "@audit NOT TESTING: Self-emitting vaults (where vault address == reward token) - these use claimRewardEmitting/tear functions. Would require vault that is also an ERC20. Deferred for complexity.",
+    "@audit NOT TESTING: Very long epoch chains (100+ epochs) - gas limits would make these tests impractical. Testing up to ~10-20 epochs should cover logic correctness.",
+    "@audit UNCERTAINTY: Whether MockVault needs to implement IERC20 interface for self-emitting tests. Current decision is NO - keeping MockVault simple as just a notifyTransfer wrapper.",
+    "@audit ASSUMPTION: Standard ERC20 (from AssetManager) is sufficient for reward tokens. No special token behaviors needed beyond transfer/approve.",
+    "@audit ASSUMPTION: Two actors (address(this) + 1 additional) is sufficient. Three-party scenarios are rare in this contract - most interactions are user <-> vault <-> rewards.",
+    "@audit TIME SENSITIVITY: This is the most critical aspect. DEPLOY_TIME is immutable and epochs calculate from it. Must use vm.warp() to progress through epochs for meaningful tests.",
+    "@audit STRUCT PARAMS: OptimizedClaimParams contains address[] tokens which is hard to fuzz. Using single stored struct with helper functions to modify it incrementally."
+  ]
+}
