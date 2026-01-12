@@ -1,0 +1,82 @@
+{
+  "1": {
+    "function_name": "accrueUser",
+    "prerequisite_functions": []
+  },
+  "2": {
+    "function_name": "accrueVault",
+    "prerequisite_functions": []
+  },
+  "3": {
+    "function_name": "addBulkRewards",
+    "prerequisite_functions": []
+  },
+  "4": {
+    "function_name": "addBulkRewardsLinearly",
+    "prerequisite_functions": []
+  },
+  "5": {
+    "function_name": "addReward",
+    "prerequisite_functions": []
+  },
+  "6": {
+    "function_name": "notifyTransfer",
+    "prerequisite_functions": []
+  },
+  "7": {
+    "function_name": "claimBulkTokensOverMultipleEpochs",
+    "prerequisite_functions": [
+      "notifyTransfer",
+      "addReward",
+      "helper_warpToNextEpoch"
+    ]
+  },
+  "8": {
+    "function_name": "claimReward",
+    "prerequisite_functions": [
+      "notifyTransfer",
+      "addReward",
+      "helper_warpToNextEpoch"
+    ]
+  },
+  "9": {
+    "function_name": "claimRewardEmitting",
+    "prerequisite_functions": [
+      "notifyTransfer",
+      "addReward",
+      "helper_warpToNextEpoch"
+    ]
+  },
+  "10": {
+    "function_name": "claimRewardReferenceEmitting",
+    "prerequisite_functions": [
+      "notifyTransfer",
+      "addReward",
+      "helper_warpToNextEpoch"
+    ]
+  },
+  "11": {
+    "function_name": "claimRewards",
+    "prerequisite_functions": [
+      "notifyTransfer",
+      "addReward",
+      "helper_warpToNextEpoch"
+    ]
+  },
+  "12": {
+    "function_name": "reap",
+    "prerequisite_functions": [
+      "notifyTransfer",
+      "addReward",
+      "helper_warpToNextEpoch"
+    ]
+  },
+  "13": {
+    "function_name": "tear",
+    "prerequisite_functions": [
+      "notifyTransfer",
+      "addReward",
+      "helper_warpToNextEpoch"
+    ]
+  }
+}
