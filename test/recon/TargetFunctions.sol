@@ -790,6 +790,277 @@ abstract contract TargetFunctions is
         rewardsManager_accrueUser(depositEpoch, vault, user);
     }
 
+    // ============================================
+    // PHASE 5 COVERAGE FIX HANDLERS
+    // Root Cause: The claim functions hit early return when userInfo.userEpochTotalPoints == 0
+    // This happens when balance * timeLeftToAccrue = 0
+    // Fix: Ensure deposit happens EARLY in an epoch (not at end), then warp past epoch end before claiming
+    // ============================================
+
+    /// @dev Shortcut for reap - ensures user has accumulated points by depositing early in epoch
+    /// Path: userInfo.userEpochTotalPoints > 0 (reaches lines 1154-1186)
+    function shortcut_reap_withAccumulatedPoints(
+        uint256 depositAmount,
+        uint256 rewardAmount,
+        uint8 vaultIndex
+    ) public {
+        // Clamp to reasonable values
+        depositAmount = (depositAmount % 1e20) + 1e18;
+        rewardAmount = (rewardAmount % 1e20) + 1e18;
+        
+        address vault = address(_getDeployedVault(vaultIndex));
+        address token = _getAsset();
+        
+        // Get current epoch BEFORE any operations
+        uint256 depositEpoch = rewardsManager.currentEpoch();
+        
+        // 1. Switch to actor 0 who will call reap (reap uses msg.sender)
+        switchActor(0);
+        address actor = _getActor();
+        
+        // 2. Deposit at the START of the current epoch
+        // This sets shares[depositEpoch][vault][actor] = depositAmount
+        // And lastUserAccrueTimestamp[depositEpoch][vault][actor] = block.timestamp (early in epoch)
+        MockVault(vault).deposit(actor, depositAmount);
+        
+        // 3. Add rewards for the deposit epoch
+        vm.prank(actor);
+        MockERC20(token).approve(address(rewardsManager), rewardAmount);
+        rewardsManager_addReward(depositEpoch, vault, token, rewardAmount);
+        
+        // 4. Warp to AFTER the deposit epoch ends
+        // This ensures when we claim, the epoch is complete and points are calculable
+        // Points = balance * (epochEnd - lastUserAccrueTimestamp) 
+        // Since we deposited early, this will be a large value
+        uint256 epochData_endTimestamp = rewardsManager.getEpochData(depositEpoch).endTimestamp;
+        vm.warp(epochData_endTimestamp + 1);
+        
+        // Verify we're past the deposit epoch
+        require(rewardsManager.currentEpoch() > depositEpoch, "Should be past deposit epoch");
+        
+        // 5. Setup claim params and call reap
+        helper_updateClaimParams(depositEpoch, depositEpoch, vaultIndex);
+        helper_clearClaimParamsTokens();
+        helper_addTokenToClaimParams(token);
+        
+        // 6. Call reap - this should now have userInfo.userEpochTotalPoints > 0
+        rewardsManager_reap_clamped();
+    }
+
+    /// @dev Shortcut for tear - ensures user has accumulated points (same logic as reap)
+    /// Path: userInfo.userEpochTotalPoints > 0 (reaches lines 1267-1296)  
+    function shortcut_tear_withAccumulatedPoints(
+        uint256 depositAmount,
+        uint256 rewardAmount,
+        uint8 vaultIndex
+    ) public {
+        depositAmount = (depositAmount % 1e20) + 1e18;
+        rewardAmount = (rewardAmount % 1e20) + 1e18;
+        
+        address vault = address(_getDeployedVault(vaultIndex));
+        address token = _getAsset();
+        uint256 depositEpoch = rewardsManager.currentEpoch();
+        
+        switchActor(0);
+        address actor = _getActor();
+        
+        // Deposit early in epoch
+        MockVault(vault).deposit(actor, depositAmount);
+        
+        // Add rewards
+        vm.prank(actor);
+        MockERC20(token).approve(address(rewardsManager), rewardAmount);
+        rewardsManager_addReward(depositEpoch, vault, token, rewardAmount);
+        
+        // Warp past epoch end
+        uint256 epochData_endTimestamp = rewardsManager.getEpochData(depositEpoch).endTimestamp;
+        vm.warp(epochData_endTimestamp + 1);
+        
+        require(rewardsManager.currentEpoch() > depositEpoch, "Should be past deposit epoch");
+        
+        // Setup and call tear
+        helper_updateClaimParams(depositEpoch, depositEpoch, vaultIndex);
+        helper_clearClaimParamsTokens();
+        helper_addTokenToClaimParams(token);
+        rewardsManager_tear_clamped();
+    }
+
+    /// @dev Shortcut for claimBulkTokensOverMultipleEpochs - ensures user has points
+    /// Path: userPoints > 0 (reaches lines 727-753)
+    function shortcut_claimBulk_withAccumulatedPoints(
+        uint256 depositAmount,
+        uint256 rewardAmount,
+        uint8 vaultIndex,
+        uint8 userEntropy
+    ) public {
+        depositAmount = (depositAmount % 1e20) + 1e18;
+        rewardAmount = (rewardAmount % 1e20) + 1e18;
+        
+        address vault = address(_getDeployedVault(vaultIndex));
+        address[] memory actors = _getActors();
+        address user = actors[userEntropy % actors.length];
+        address token = _getAsset();
+        uint256 depositEpoch = rewardsManager.currentEpoch();
+        
+        // Deposit for user early in epoch
+        MockVault(vault).deposit(user, depositAmount);
+        
+        // Add rewards
+        vm.prank(_getActor());
+        MockERC20(token).approve(address(rewardsManager), rewardAmount);
+        rewardsManager_addReward(depositEpoch, vault, token, rewardAmount);
+        
+        // Warp past epoch end
+        uint256 epochData_endTimestamp = rewardsManager.getEpochData(depositEpoch).endTimestamp;
+        vm.warp(epochData_endTimestamp + 1);
+        
+        require(rewardsManager.currentEpoch() > depositEpoch, "Should be past deposit epoch");
+        
+        // Call claimBulkTokensOverMultipleEpochs
+        address[] memory tokens = new address[](1);
+        tokens[0] = token;
+        rewardsManager_claimBulkTokensOverMultipleEpochs(depositEpoch, depositEpoch, vault, tokens, user);
+    }
+
+    /// @dev Shortcut for claimReward - ensures user has points
+    /// Path: userInfo.userEpochTotalPoints > 0 (reaches lines 670-688)
+    function shortcut_claimReward_withAccumulatedPoints(
+        uint256 depositAmount,
+        uint256 rewardAmount,
+        uint8 vaultIndex,
+        uint8 userEntropy
+    ) public {
+        depositAmount = (depositAmount % 1e20) + 1e18;
+        rewardAmount = (rewardAmount % 1e20) + 1e18;
+        
+        address vault = address(_getDeployedVault(vaultIndex));
+        address[] memory actors = _getActors();
+        address user = actors[userEntropy % actors.length];
+        address token = _getAsset();
+        uint256 depositEpoch = rewardsManager.currentEpoch();
+        
+        // Deposit for user early in epoch
+        MockVault(vault).deposit(user, depositAmount);
+        
+        // Add rewards
+        vm.prank(_getActor());
+        MockERC20(token).approve(address(rewardsManager), rewardAmount);
+        rewardsManager_addReward(depositEpoch, vault, token, rewardAmount);
+        
+        // Warp past epoch end
+        uint256 epochData_endTimestamp = rewardsManager.getEpochData(depositEpoch).endTimestamp;
+        vm.warp(epochData_endTimestamp + 1);
+        
+        require(rewardsManager.currentEpoch() > depositEpoch, "Should be past deposit epoch");
+        
+        // Claim reward
+        rewardsManager_claimReward(depositEpoch, vault, token, user);
+    }
+
+    /// @dev Shortcut for claimRewardEmitting - ensures user has points
+    /// Path: userInfo.userEpochTotalPoints > 0 (reaches lines 628-648)
+    function shortcut_claimRewardEmitting_withAccumulatedPoints(
+        uint256 depositAmount,
+        uint256 rewardAmount,
+        uint8 vaultIndex,
+        uint8 userEntropy
+    ) public {
+        depositAmount = (depositAmount % 1e20) + 1e18;
+        rewardAmount = (rewardAmount % 1e20) + 1e18;
+        
+        address vault = address(_getDeployedVault(vaultIndex));
+        address[] memory actors = _getActors();
+        address user = actors[userEntropy % actors.length];
+        address token = _getAsset();
+        uint256 depositEpoch = rewardsManager.currentEpoch();
+        
+        // Deposit for user early in epoch
+        MockVault(vault).deposit(user, depositAmount);
+        
+        // Add rewards
+        vm.prank(_getActor());
+        MockERC20(token).approve(address(rewardsManager), rewardAmount);
+        rewardsManager_addReward(depositEpoch, vault, token, rewardAmount);
+        
+        // Warp past epoch end
+        uint256 epochData_endTimestamp = rewardsManager.getEpochData(depositEpoch).endTimestamp;
+        vm.warp(epochData_endTimestamp + 1);
+        
+        require(rewardsManager.currentEpoch() > depositEpoch, "Should be past deposit epoch");
+        
+        // Claim reward emitting
+        rewardsManager_claimRewardEmitting(depositEpoch, vault, token, user);
+    }
+
+    /// @dev Shortcut for claimRewardReferenceEmitting - ensures user has points
+    /// Path: pointsLeft > 0 (reaches lines 586-607)
+    function shortcut_claimRewardReferenceEmitting_withAccumulatedPoints(
+        uint256 depositAmount,
+        uint256 rewardAmount,
+        uint8 vaultIndex,
+        uint8 userEntropy
+    ) public {
+        depositAmount = (depositAmount % 1e20) + 1e18;
+        rewardAmount = (rewardAmount % 1e20) + 1e18;
+        
+        address vault = address(_getDeployedVault(vaultIndex));
+        address[] memory actors = _getActors();
+        address user = actors[userEntropy % actors.length];
+        address token = _getAsset();
+        uint256 depositEpoch = rewardsManager.currentEpoch();
+        
+        // Deposit for user early in epoch
+        MockVault(vault).deposit(user, depositAmount);
+        
+        // Add rewards
+        vm.prank(_getActor());
+        MockERC20(token).approve(address(rewardsManager), rewardAmount);
+        rewardsManager_addReward(depositEpoch, vault, token, rewardAmount);
+        
+        // Warp past epoch end
+        uint256 epochData_endTimestamp = rewardsManager.getEpochData(depositEpoch).endTimestamp;
+        vm.warp(epochData_endTimestamp + 1);
+        
+        require(rewardsManager.currentEpoch() > depositEpoch, "Should be past deposit epoch");
+        
+        // Claim reward reference emitting
+        rewardsManager_claimRewardReferenceEmitting(depositEpoch, vault, token, user);
+    }
+
+    /// @dev Shortcut for accrueUser - hits the timeLeftToAccrue == 0 branch
+    /// Path: timeLeftToAccrue == 0 && currentBalance > 0 (reaches lines 405-406)
+    /// This requires: user has balance, and lastUserAccrueTimestamp >= epochData.endTimestamp
+    function shortcut_accrueUser_zeroTimeLeft(
+        uint256 depositAmount,
+        uint8 vaultIndex,
+        uint8 userEntropy
+    ) public {
+        depositAmount = (depositAmount % 1e20) + 1e18;
+        
+        address vault = address(_getDeployedVault(vaultIndex));
+        address[] memory actors = _getActors();
+        address user = actors[userEntropy % actors.length];
+        uint256 depositEpoch = rewardsManager.currentEpoch();
+        
+        // 1. Deposit for user in current epoch (establishes balance)
+        MockVault(vault).deposit(user, depositAmount);
+        
+        // 2. Warp past the deposit epoch end
+        uint256 epochData_endTimestamp = rewardsManager.getEpochData(depositEpoch).endTimestamp;
+        vm.warp(epochData_endTimestamp + 1);
+        require(rewardsManager.currentEpoch() > depositEpoch, "Should be past deposit epoch");
+        
+        // 3. First call to accrueUser - this will accrue all remaining points
+        // and set lastUserAccrueTimestamp to current block.timestamp (which is past epoch end)
+        rewardsManager_accrueUser(depositEpoch, vault, user);
+        
+        // 4. Second call to accrueUser for SAME epoch
+        // Now: currentBalance > 0 (from deposit, carried forward)
+        // AND: lastUserAccrueTimestamp >= epochData.endTimestamp
+        // So: timeLeftToAccrue = 0, hitting lines 405-406
+        rewardsManager_accrueUser(depositEpoch, vault, user);
+    }
+
     /// AUTO GENERATED TARGET FUNCTIONS - WARNING: DO NOT DELETE OR MODIFY THIS LINE ///
 
     /// AUTO GENERATED DYNAMIC DEPLOY SWITCHES ///
