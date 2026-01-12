@@ -1,0 +1,4 @@
+{
+  "source_contracts": ["RewardsManager"],
+  "mocked_contracts": ["MockVault"]
+}
