@@ -1,0 +1,69 @@
+{
+  "accrueUser": {
+    "prerequisite_functions": []
+  },
+  "accrueVault": {
+    "prerequisite_functions": []
+  },
+  "addBulkRewards": {
+    "prerequisite_functions": []
+  },
+  "addBulkRewardsLinearly": {
+    "prerequisite_functions": []
+  },
+  "addReward": {
+    "prerequisite_functions": []
+  },
+  "claimBulkTokensOverMultipleEpochs": {
+    "prerequisite_functions": [
+      "notifyTransfer",
+      "addReward",
+      "helper_warpToNextEpoch"
+    ]
+  },
+  "claimReward": {
+    "prerequisite_functions": [
+      "notifyTransfer",
+      "addReward",
+      "helper_warpToNextEpoch"
+    ]
+  },
+  "claimRewardEmitting": {
+    "prerequisite_functions": [
+      "notifyTransfer",
+      "addReward",
+      "helper_warpToNextEpoch"
+    ]
+  },
+  "claimRewardReferenceEmitting": {
+    "prerequisite_functions": [
+      "notifyTransfer",
+      "addReward",
+      "helper_warpToNextEpoch"
+    ]
+  },
+  "claimRewards": {
+    "prerequisite_functions": [
+      "notifyTransfer",
+      "addReward",
+      "helper_warpToNextEpoch"
+    ]
+  },
+  "notifyTransfer": {
+    "prerequisite_functions": []
+  },
+  "reap": {
+    "prerequisite_functions": [
+      "notifyTransfer",
+      "addReward",
+      "helper_warpToNextEpoch"
+    ]
+  },
+  "tear": {
+    "prerequisite_functions": [
+      "notifyTransfer",
+      "addReward",
+      "helper_warpToNextEpoch"
+    ]
+  }
+}
