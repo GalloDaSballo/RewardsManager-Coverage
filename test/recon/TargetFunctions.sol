@@ -14,6 +14,9 @@ import { DoomsdayTargets } from "./targets/DoomsdayTargets.sol";
 import { ManagersTargets } from "./targets/ManagersTargets.sol";
 import { RewardsManagerTargets } from "./targets/RewardsManagerTargets.sol";
 
+// Setup types needed for coverage fix handlers
+import { MockVault } from "./Setup.sol";
+
 // Dynamic deploy contract types
 
 abstract contract TargetFunctions is
@@ -472,6 +475,281 @@ abstract contract TargetFunctions is
     ) public {
         // This path is already covered by the mockVault_deposit_clamped handler itself
         mockVault_deposit_clamped(amount, vaultIndex, userEntropy);
+    }
+
+    // ============================================
+    // COVERAGE FIX HANDLERS - Phase 3
+    // Target: User Points Zero - Claim Logic Not Reached
+    // Root Cause: Users don't have accumulated points when claims are called
+    // Fix: Ensure proper epoch lifecycle with point accumulation
+    // ============================================
+
+    /// @dev Fix for reap/tear/claimBulk coverage - ensures user has points before claiming
+    /// Key insight: points = balance * time_in_epoch, need BOTH balance AND time
+    function covfix_reap_withPoints(
+        uint256 depositAmount,
+        uint256 rewardAmount,
+        uint8 vaultIndex
+    ) public {
+        // Clamp deposit amount to reasonable values
+        depositAmount = (depositAmount % 1e20) + 1e18; // At least 1 token
+        rewardAmount = (rewardAmount % 1e20) + 1e18; // At least 1 token reward
+
+        address vault = address(_getDeployedVault(vaultIndex));
+        
+        // 1. Switch to actor 0 who will be msg.sender for reap
+        switchActor(0);
+        
+        // 2. Deposit at the START of the epoch - this establishes balance
+        // Using actor 0 directly since reap uses msg.sender
+        MockVault(vault).deposit(_getActor(), depositAmount);
+        
+        // 3. Add rewards for the CURRENT epoch (before it ends)
+        rewardsManager_addReward_clamped(0, vaultIndex, rewardAmount);
+        
+        // 4. Warp WITHIN the epoch to let some time pass for point accrual
+        // Points = balance * time, so we need time to pass while balance > 0
+        vm.warp(block.timestamp + SECONDS_PER_EPOCH / 2);
+        
+        // 5. Now warp past the epoch end so it becomes claimable
+        helper_warpToNextEpoch();
+        
+        // 6. Setup claim params and call reap
+        helper_updateClaimParams(1, 1, vaultIndex);
+        helper_clearClaimParamsTokens();
+        helper_addTokenToClaimParams(_getAsset());
+        rewardsManager_reap_clamped();
+    }
+
+    /// @dev Fix for tear coverage - same as reap but for self-emitting vault scenario
+    function covfix_tear_withPoints(
+        uint256 depositAmount,
+        uint256 rewardAmount,
+        uint8 vaultIndex
+    ) public {
+        depositAmount = (depositAmount % 1e20) + 1e18;
+        rewardAmount = (rewardAmount % 1e20) + 1e18;
+
+        address vault = address(_getDeployedVault(vaultIndex));
+        
+        switchActor(0);
+        
+        // Deposit at start of epoch
+        MockVault(vault).deposit(_getActor(), depositAmount);
+        
+        // Add rewards
+        rewardsManager_addReward_clamped(0, vaultIndex, rewardAmount);
+        
+        // Warp within epoch for point accrual
+        vm.warp(block.timestamp + SECONDS_PER_EPOCH / 2);
+        
+        // Warp past epoch end
+        helper_warpToNextEpoch();
+        
+        // Setup and call tear
+        helper_updateClaimParams(1, 1, vaultIndex);
+        helper_clearClaimParamsTokens();
+        helper_addTokenToClaimParams(_getAsset());
+        rewardsManager_tear_clamped();
+    }
+
+    /// @dev Fix for claimBulkTokensOverMultipleEpochs coverage
+    function covfix_claimBulk_withPoints(
+        uint256 depositAmount,
+        uint256 rewardAmount,
+        uint8 vaultIndex,
+        uint8 userEntropy
+    ) public {
+        depositAmount = (depositAmount % 1e20) + 1e18;
+        rewardAmount = (rewardAmount % 1e20) + 1e18;
+
+        address vault = address(_getDeployedVault(vaultIndex));
+        address[] memory actors = _getActors();
+        address user = actors[userEntropy % actors.length];
+        
+        // 1. Deposit for the user at start of epoch
+        MockVault(vault).deposit(user, depositAmount);
+        
+        // 2. Add rewards for current epoch
+        rewardsManager_addReward_clamped(0, vaultIndex, rewardAmount);
+        
+        // 3. Warp within epoch for point accrual
+        vm.warp(block.timestamp + SECONDS_PER_EPOCH / 2);
+        
+        // 4. Warp past epoch end
+        helper_warpToNextEpoch();
+        
+        // 5. Call claimBulkTokensOverMultipleEpochs
+        address[] memory tokens = new address[](1);
+        tokens[0] = _getAsset();
+        rewardsManager_claimBulkTokensOverMultipleEpochs(1, 1, vault, tokens, user);
+    }
+
+    /// @dev Fix for claimReward coverage - single epoch single token claim
+    function covfix_claimReward_withPoints(
+        uint256 depositAmount,
+        uint256 rewardAmount,
+        uint8 vaultIndex,
+        uint8 userEntropy
+    ) public {
+        depositAmount = (depositAmount % 1e20) + 1e18;
+        rewardAmount = (rewardAmount % 1e20) + 1e18;
+
+        address vault = address(_getDeployedVault(vaultIndex));
+        address[] memory actors = _getActors();
+        address user = actors[userEntropy % actors.length];
+        address token = _getAsset();
+        
+        // 1. Deposit for user
+        MockVault(vault).deposit(user, depositAmount);
+        
+        // 2. Add rewards
+        rewardsManager_addReward_clamped(0, vaultIndex, rewardAmount);
+        
+        // 3. Let time pass within epoch
+        vm.warp(block.timestamp + SECONDS_PER_EPOCH / 2);
+        
+        // 4. End epoch
+        helper_warpToNextEpoch();
+        
+        // 5. Claim
+        rewardsManager_claimReward(1, vault, token, user);
+    }
+
+    /// @dev Fix for claimRewardEmitting coverage
+    function covfix_claimRewardEmitting_withPoints(
+        uint256 depositAmount,
+        uint256 rewardAmount,
+        uint8 vaultIndex,
+        uint8 userEntropy
+    ) public {
+        depositAmount = (depositAmount % 1e20) + 1e18;
+        rewardAmount = (rewardAmount % 1e20) + 1e18;
+
+        address vault = address(_getDeployedVault(vaultIndex));
+        address[] memory actors = _getActors();
+        address user = actors[userEntropy % actors.length];
+        address token = _getAsset();
+        
+        // 1. Deposit for user
+        MockVault(vault).deposit(user, depositAmount);
+        
+        // 2. Add rewards
+        rewardsManager_addReward_clamped(0, vaultIndex, rewardAmount);
+        
+        // 3. Let time pass within epoch
+        vm.warp(block.timestamp + SECONDS_PER_EPOCH / 2);
+        
+        // 4. End epoch
+        helper_warpToNextEpoch();
+        
+        // 5. Claim using emitting variant
+        rewardsManager_claimRewardEmitting(1, vault, token, user);
+    }
+
+    /// @dev Fix for claimRewardReferenceEmitting coverage
+    function covfix_claimRewardReferenceEmitting_withPoints(
+        uint256 depositAmount,
+        uint256 rewardAmount,
+        uint8 vaultIndex,
+        uint8 userEntropy
+    ) public {
+        depositAmount = (depositAmount % 1e20) + 1e18;
+        rewardAmount = (rewardAmount % 1e20) + 1e18;
+
+        address vault = address(_getDeployedVault(vaultIndex));
+        address[] memory actors = _getActors();
+        address user = actors[userEntropy % actors.length];
+        address token = _getAsset();
+        
+        // 1. Deposit for user
+        MockVault(vault).deposit(user, depositAmount);
+        
+        // 2. Add rewards
+        rewardsManager_addReward_clamped(0, vaultIndex, rewardAmount);
+        
+        // 3. Let time pass within epoch
+        vm.warp(block.timestamp + SECONDS_PER_EPOCH / 2);
+        
+        // 4. End epoch
+        helper_warpToNextEpoch();
+        
+        // 5. Claim using reference emitting variant
+        rewardsManager_claimRewardReferenceEmitting(1, vault, token, user);
+    }
+
+    // ============================================
+    // COVERAGE FIX HANDLERS - Phase 3
+    // Target: accrueUser timeLeftToAccrue == 0 branch
+    // Root Cause: Never reaching the state where user has balance but already accrued past epoch end
+    // Fix: Accrue twice for the same past epoch
+    // ============================================
+
+    /// @dev Fix for accrueUser timeLeftToAccrue == 0 branch (lines 405-406)
+    /// This requires: currentBalance > 0 AND timeLeftToAccrue == 0
+    /// timeLeftToAccrue == 0 when lastUserAccrueTimestamp >= epochData.endTimestamp
+    function covfix_accrueUser_zeroTimeLeft(
+        uint256 depositAmount,
+        uint8 vaultIndex,
+        uint8 userEntropy
+    ) public {
+        depositAmount = (depositAmount % 1e20) + 1e18;
+
+        address vault = address(_getDeployedVault(vaultIndex));
+        address[] memory actors = _getActors();
+        address user = actors[userEntropy % actors.length];
+        
+        // 1. Deposit for user in epoch 1 (establishes balance)
+        MockVault(vault).deposit(user, depositAmount);
+        
+        // 2. Warp past epoch 1 end
+        helper_warpToNextEpoch();
+        
+        // 3. First call to accrueUser for epoch 1
+        // This sets lastUserAccrueTimestamp[1][vault][user] = block.timestamp (which is > epoch1.end)
+        rewardsManager_accrueUser(1, vault, user);
+        
+        // 4. Second call to accrueUser for the SAME epoch 1
+        // Now: currentBalance > 0 (from step 1)
+        // AND: lastUserAccrueTimestamp >= epochData.endTimestamp (from step 3)
+        // So: timeLeftToAccrue will be 0, hitting lines 405-406
+        rewardsManager_accrueUser(1, vault, user);
+    }
+
+    /// @dev Alternative fix - accrue user after epoch ends with some time gap
+    function covfix_accrueUser_zeroTimeLeft_v2(
+        uint256 depositAmount,
+        uint8 vaultIndex,
+        uint8 userEntropy
+    ) public {
+        depositAmount = (depositAmount % 1e20) + 1e18;
+
+        address vault = address(_getDeployedVault(vaultIndex));
+        address[] memory actors = _getActors();
+        address user = actors[userEntropy % actors.length];
+        
+        // 1. Deposit
+        MockVault(vault).deposit(user, depositAmount);
+        
+        // 2. Accrue once within the epoch (optional, but exercises different code path)
+        rewardsManager_accrueUser(1, vault, user);
+        
+        // 3. Warp past epoch end  
+        helper_warpToNextEpoch();
+        
+        // 4. Accrue again - now timeLeftToAccrue should be 0
+        // because lastUserAccrueTimestamp was set in step 2, and now we're past epoch end
+        // Actually wait - step 2 sets timestamp to block.timestamp which was before warp
+        // So after warp, lastUserAccrueTimestamp is BEFORE epoch end still
+        // Let me reconsider...
+        
+        // Actually the fix is simpler: just accrue AFTER epoch ends twice
+        // First accrue: sets timestamp to current (past epoch end)
+        // Second accrue: sees timestamp >= epoch.endTimestamp, returns 0 time left
+        rewardsManager_accrueUser(1, vault, user);
+        
+        // 5. Third accrue for same epoch - this one hits the branch
+        rewardsManager_accrueUser(1, vault, user);
     }
 
     /// AUTO GENERATED TARGET FUNCTIONS - WARNING: DO NOT DELETE OR MODIFY THIS LINE ///

@@ -303,4 +303,65 @@ contract CryticToFoundry is Test, TargetFunctions, FoundryAsserts {
         switchActor(0); // Switch to actor that has the deposit
         rewardsManager_tear(_getOptimizedClaimParams());
     }
+
+    // ============================================
+    // COVERAGE FIX HANDLER TESTS - Phase 3
+    // Verify the coverage fix handlers work correctly
+    // ============================================
+
+    // === Test: covfix_reap_withPoints === //
+    // @notice Tests that covfix_reap_withPoints successfully claims rewards
+    function test_covfix_reap_withPoints() public {
+        // This should exercise the full reap claim logic (lines 1154-1186)
+        covfix_reap_withPoints(1e18, 10e18, 0);
+    }
+
+    // === Test: covfix_tear_withPoints === //
+    // @notice Tests that covfix_tear_withPoints successfully claims rewards
+    function test_covfix_tear_withPoints() public {
+        // This should exercise the full tear claim logic (lines 1267-1296)
+        covfix_tear_withPoints(1e18, 10e18, 0);
+    }
+
+    // === Test: covfix_claimBulk_withPoints === //
+    // @notice Tests that covfix_claimBulk_withPoints successfully claims rewards
+    function test_covfix_claimBulk_withPoints() public {
+        // This should exercise the claimBulkTokensOverMultipleEpochs logic (lines 727-753)
+        covfix_claimBulk_withPoints(1e18, 10e18, 0, 0);
+    }
+
+    // === Test: covfix_claimReward_withPoints === //
+    // @notice Tests that covfix_claimReward_withPoints successfully claims rewards
+    function test_covfix_claimReward_withPoints() public {
+        // This should exercise claimReward logic (lines 670-688)
+        covfix_claimReward_withPoints(1e18, 10e18, 0, 0);
+    }
+
+    // === Test: covfix_claimRewardEmitting_withPoints === //
+    // @notice Tests that covfix_claimRewardEmitting_withPoints successfully claims rewards
+    function test_covfix_claimRewardEmitting_withPoints() public {
+        // This should exercise claimRewardEmitting logic (lines 628-648)
+        covfix_claimRewardEmitting_withPoints(1e18, 10e18, 0, 0);
+    }
+
+    // === Test: covfix_claimRewardReferenceEmitting_withPoints === //
+    // @notice Tests that covfix_claimRewardReferenceEmitting_withPoints successfully claims rewards
+    function test_covfix_claimRewardReferenceEmitting_withPoints() public {
+        // This should exercise claimRewardReferenceEmitting logic (lines 586-607)
+        covfix_claimRewardReferenceEmitting_withPoints(1e18, 10e18, 0, 0);
+    }
+
+    // === Test: covfix_accrueUser_zeroTimeLeft === //
+    // @notice Tests that covfix_accrueUser_zeroTimeLeft hits the timeLeftToAccrue == 0 branch
+    function test_covfix_accrueUser_zeroTimeLeft() public {
+        // This should exercise accrueUser lines 405-406
+        covfix_accrueUser_zeroTimeLeft(1e18, 0, 0);
+    }
+
+    // === Test: covfix_accrueUser_zeroTimeLeft_v2 === //
+    // @notice Alternative test for accrueUser timeLeftToAccrue == 0 branch
+    function test_covfix_accrueUser_zeroTimeLeft_v2() public {
+        // Alternative approach to hitting lines 405-406
+        covfix_accrueUser_zeroTimeLeft_v2(1e18, 0, 0);
+    }
 }

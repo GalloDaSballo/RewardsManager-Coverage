@@ -1,0 +1,211 @@
+{
+  "timestamp": "1768254355",
+  "lcov_file": "echidna/covered.1768254355.lcov",
+  "missing_coverage": [
+    {
+      "group_name": "User Points Zero - Claim Logic Not Reached",
+      "group_description": "Functions that early-exit or continue when user points are zero. The actual claim/reward distribution logic after the zero-check is not being covered because users don't have accumulated points when these functions are called. This requires proper setup: deposit in epoch N, add rewards, warp past epoch N, then claim.",
+      "functions": [
+        {
+          "function": "reap",
+          "contract": "RewardsManager",
+          "source_file": "/app/repo/src/RewardsManager.sol",
+          "function_range": {
+            "start": 1117,
+            "end": 1220
+          },
+          "uncovered_code": {
+            "line_range": "1154-1186",
+            "last_covered_line": 1150,
+            "code": [
+              "1150: [LAST COVERED]                 continue;",
+              "1154:             if (userInfo.pointsInStorage > 0) {",
+              "1156:                 delete points[epochId][params.vault][user];",
+              "1161:             for(uint256 i; i < tokensLength; ){",
+              "1162:                 address token = params.tokens[i];",
+              "1165:                 require(pointsWithdrawn[epochId][params.vault][user][token] == 0, \"already claimed\");",
+              "1168:                 uint256 totalAdditionalReward = rewards[epochId][params.vault][token];",
+              "1173:                     amounts[i] += totalAdditionalReward * userInfo.userEpochTotalPoints / vaultInfo.vaultEpochTotalPoints;",
+              "1174:                     ++i;",
+              "1182:                 userBalanceAtEpochId = userInfo.balance;",
+              "1183:                 vaultSupplyAtEpochId = vaultInfo.vaultTotalSupply;",
+              "1186:             unchecked { ++epochId; }"
+            ]
+          },
+          "complexity": 6,
+          "analysis": "The last_covered_line is 1150, which is `continue;` inside the epoch loop at line 1137. This continue is executed when `userInfo.userEpochTotalPoints == 0` (checked at line 1144). The loop iterates over epochs from epochStart to epochEnd, and for each epoch it calculates userInfo via `_getUserNextEpochInfo`. When userEpochTotalPoints is zero, it skips to the next epoch.\n\nThe uncovered lines 1154-1186 contain the actual reward claim logic: deleting points from storage, iterating over tokens, checking for double-claims, and calculating reward amounts. This code path is only executed when `userInfo.userEpochTotalPoints > 0`.\n\nRoot cause: The fuzzer is calling reap() but the user (msg.sender) hasn't accumulated any points for the epochs being claimed. Points are accumulated via the `notifyTransfer` -> `_handleDeposit` -> `accrueUser` flow, where points = timeLeftToAccrue * currentBalance.\n\nFix needed: The shortcut_reap_hasPoints_multipleEpochs handler in TargetFunctions.sol should work but may not be getting proper balance setup. Need to verify that:\n1. Deposit happens BEFORE the epoch ends\n2. Time passes within the epoch to accumulate points\n3. Rewards are added for the epoch\n4. Claim happens AFTER the epoch ends\n\nThe existing shortcut handler may be depositing but immediately warping past the epoch, not giving time for points to accrue within the epoch."
+        },
+        {
+          "function": "tear",
+          "contract": "RewardsManager",
+          "source_file": "/app/repo/src/RewardsManager.sol",
+          "function_range": {
+            "start": 1228,
+            "end": 1329
+          },
+          "uncovered_code": {
+            "line_range": "1267-1296",
+            "last_covered_line": 1263,
+            "code": [
+              "1263: [LAST COVERED]                 continue;",
+              "1267:             if (userInfo.pointsInStorage > 0) {",
+              "1269:                 delete points[epochId][params.vault][user];",
+              "1274:             for(uint256 i; i < tokensLength; ){",
+              "1275:                 address token = params.tokens[i];",
+              "1278:                 require(pointsWithdrawn[epochId][params.vault][user][token] == 0, \"already claimed\");",
+              "1281:                 uint256 totalAdditionalReward = rewards[epochId][params.vault][token];",
+              "1283:                 amounts[i] += totalAdditionalReward * userInfo.userEpochTotalPoints / vaultInfo.vaultEpochTotalPoints;",
+              "1285:                 unchecked { ++i; }",
+              "1291:                 userBalanceAtEpochId = userInfo.balance;",
+              "1292:                 vaultSupplyAtEpochId = vaultInfo.vaultTotalSupply;",
+              "1293:                 startingContractBalance = thisContractInfo.balance;",
+              "1296:             unchecked { ++epochId; }"
+            ]
+          },
+          "complexity": 6,
+          "analysis": "The last_covered_line is 1263, which is `continue;` inside the epoch loop at line 1248. Like `reap`, this continue is executed when `userInfo.userEpochTotalPoints == 0` (checked at line 1256). The tear function is nearly identical to reap but also tracks `thisContractInfo` for self-emitting vault scenarios.\n\nThe uncovered lines 1267-1296 contain the reward claim logic for tear. The pattern is the same as reap - early continue when no points, actual claim logic requires points > 0.\n\nRoot cause: Same as reap - user has no accumulated points when tear() is called. The msg.sender needs to have deposited into the vault and had time pass within the epoch to accumulate points.\n\nFix needed: Same approach as reap. Ensure proper epoch lifecycle:\n1. Deposit in epoch N (balance > 0)\n2. Wait for time to pass within epoch N (points accumulate)\n3. Add rewards for epoch N\n4. Warp past epoch N end\n5. Call tear with epochStart=N, epochEnd=N\n\nThe existing shortcut_tear_hasPoints_withContractAccrual may need adjustment to ensure points actually accumulate."
+        },
+        {
+          "function": "claimBulkTokensOverMultipleEpochs",
+          "contract": "RewardsManager",
+          "source_file": "/app/repo/src/RewardsManager.sol",
+          "function_range": {
+            "start": 699,
+            "end": 766
+          },
+          "uncovered_code": {
+            "line_range": "727-753",
+            "last_covered_line": 723,
+            "code": [
+              "723: [LAST COVERED]                 continue;",
+              "727:             accrueUser(epochId, vault, address(this));",
+              "728:             accrueVault(epochId, vault);",
+              "730:             uint256 vaultTotalPoints = totalPoints[epochId][vault];",
+              "731:             uint256 thisContractVaultPoints = points[epochId][vault][address(this)];",
+              "736:             for(uint256 i; i < tokensLength; ){",
+              "740:                 require(pointsWithdrawn[epochId][vault][user][tokens[i]] == 0, \"already claimed\");",
+              "743:                 uint256 totalAdditionalReward = rewards[epochId][vault][tokens[i]];",
+              "746:                 pointsWithdrawn[epochId][vault][user][tokens[i]] = userPoints;",
+              "748:                 amounts[i] += totalAdditionalReward * userPoints / (vaultTotalPoints - thisContractVaultPoints);",
+              "750:                 unchecked { ++i; }",
+              "753:             unchecked { ++epochId; }"
+            ]
+          },
+          "complexity": 5,
+          "analysis": "The last_covered_line is 723, which is `continue;` that executes when `userPoints == 0` (checked at lines 718-721). The function first calls `accrueUser(epochId, vault, user)` at line 715 to accrue points, then reads `userPoints = points[epochId][vault][user]` at line 718.\n\nThe uncovered lines 727-753 contain the bulk claim logic: accruing the RewardsManager contract's points (for self-emitting scenarios), getting total vault points, and iterating over tokens to calculate and record rewards.\n\nRoot cause: After calling accrueUser, the user still has zero points. This means either:\n1. The user had zero balance for that epoch (shares[epochId][vault][user] == 0)\n2. The user was already fully accrued (timeLeftToAccrue == 0 with no new balance*time product)\n\nSince accrueUser is called but userPoints remains 0, the user simply never had a deposit in that vault for that epoch.\n\nFix needed: The shortcut_claimBulk_hasPoints_multipleEpochs handler exists but may not be setting up state correctly. Need a specialized handler that:\n1. Deposits for the user in the vault at the START of the epoch\n2. Warps some time WITHIN the epoch (not past it yet)\n3. Adds rewards\n4. Warps PAST the epoch end\n5. Calls claimBulkTokensOverMultipleEpochs\n\nThe key insight is that points = balance * time_in_epoch, so both balance AND time are needed."
+        },
+        {
+          "function": "claimReward",
+          "contract": "RewardsManager",
+          "source_file": "/app/repo/src/RewardsManager.sol",
+          "function_range": {
+            "start": 656,
+            "end": 689
+          },
+          "uncovered_code": {
+            "line_range": "670-688",
+            "last_covered_line": 667,
+            "code": [
+              "667: [LAST COVERED]             return; // Nothing to claim",
+              "670:         (uint256 vaultSupplyAtEpochId, ) = _getTotalSupplyAtEpoch(epochId, vault);",
+              "672:         VaultInfo memory vaultInfo = _getVaultNextEpochInfo(epochId, vault, vaultSupplyAtEpochId);",
+              "675:         require(pointsWithdrawn[epochId][vault][user][token] == 0, \"already claimed\");",
+              "678:         uint256 totalAdditionalReward = rewards[epochId][vault][token];",
+              "681:         uint256 tokensForUser = totalAdditionalReward * userInfo.userEpochTotalPoints / vaultInfo.vaultEpochTotalPoints;",
+              "684:         pointsWithdrawn[epochId][vault][user][token] = userInfo.userEpochTotalPoints;",
+              "686:         emit ClaimReward(epochId, vault, token, tokensForUser, user);",
+              "688:         IERC20(token).safeTransfer(user, tokensForUser);"
+            ]
+          },
+          "complexity": 1,
+          "analysis": "The last_covered_line is 667, which is `return; // Nothing to claim`. This return is executed when `userInfo.userEpochTotalPoints == 0` (checked at lines 664-666). The function gets userBalanceAtEpochId via `_getBalanceAtEpoch` at line 660, then computes userInfo via `_getUserNextEpochInfo` at line 663.\n\nThe uncovered lines 670-688 contain the actual claim logic: getting vault info, checking for double-claims, calculating rewards, recording withdrawal, and transferring tokens.\n\nRoot cause: userInfo.userEpochTotalPoints is zero. Looking at `_getUserNextEpochInfo` (lines 977-1024), userEpochTotalPoints is calculated as:\n- If never accrued: balance * SECONDS_PER_EPOCH\n- If accrued: pointsInStorage + balance * timeLeftToAccrue\n\nFor this to be zero, either balance is zero or (for the accrued case) both pointsInStorage and balance*timeLeftToAccrue are zero.\n\nFix needed: A clamped handler that ensures:\n1. User has deposited in the vault for epochId\n2. The epoch has ended (required by epochId < currentEpoch check at line 657)\n3. Rewards have been added for that epoch/vault/token\n4. User hasn't already claimed\n\nThe existing shortcut_claimReward_hasPoints_hasRewards should work. May need additional clamped handler that explicitly verifies user has balance before calling."
+        },
+        {
+          "function": "claimRewardEmitting",
+          "contract": "RewardsManager",
+          "source_file": "/app/repo/src/RewardsManager.sol",
+          "function_range": {
+            "start": 615,
+            "end": 649
+          },
+          "uncovered_code": {
+            "line_range": "628-648",
+            "last_covered_line": 625,
+            "code": [
+              "625: [LAST COVERED]             return; // Nothing to claim",
+              "628:         (uint256 vaultSupplyAtEpochId, ) = _getTotalSupplyAtEpoch(epochId, vault);",
+              "629:         (uint256 startingContractBalance, ) = _getBalanceAtEpoch(epochId, vault, address(this));",
+              "631:         VaultInfo memory vaultInfo = _getVaultNextEpochInfo(epochId, vault, vaultSupplyAtEpochId);",
+              "632:         UserInfo memory thisContractInfo = _getUserNextEpochInfo(epochId, vault, address(this), startingContractBalance);",
+              "635:         require(pointsWithdrawn[epochId][vault][user][token] == 0, \"already claimed\");",
+              "638:         uint256 totalAdditionalReward = rewards[epochId][vault][token];",
+              "641:         uint256 tokensForUser = totalAdditionalReward * userInfo.userEpochTotalPoints / (vaultInfo.vaultEpochTotalPoints - thisContractInfo.userEpochTotalPoints);",
+              "644:         pointsWithdrawn[epochId][vault][user][token] = userInfo.userEpochTotalPoints;",
+              "646:         emit ClaimReward(epochId, vault, token, tokensForUser, user);",
+              "648:         IERC20(token).safeTransfer(user, tokensForUser);"
+            ]
+          },
+          "complexity": 1,
+          "analysis": "The last_covered_line is 625, which is `return; // Nothing to claim`. This executes when `userInfo.userEpochTotalPoints == 0` (checked at lines 623-625). This function is similar to claimReward but also accounts for the RewardsManager contract's own points (for self-emitting vault scenarios where the vault token IS the reward token).\n\nThe uncovered lines 628-648 contain the claim logic specific to emitting vaults. Line 641 notably subtracts `thisContractInfo.userEpochTotalPoints` from the denominator to exclude the contract's self-held points.\n\nRoot cause: Same as claimReward - user has no points for the epoch. The userInfo comes from `_getUserNextEpochInfo` which requires non-zero balance and/or stored points.\n\nFix needed: Similar to claimReward. Need to ensure:\n1. User deposits into vault before epoch ends\n2. Epoch ends\n3. Rewards added\n4. claimRewardEmitting called\n\nThe shortcut_claimRewardEmitting_noPoints_* handlers test the early return path. Need a handler that sets up positive points."
+        },
+        {
+          "function": "claimRewardReferenceEmitting",
+          "contract": "RewardsManager",
+          "source_file": "/app/repo/src/RewardsManager.sol",
+          "function_range": {
+            "start": 569,
+            "end": 608
+          },
+          "uncovered_code": {
+            "line_range": "586-607",
+            "last_covered_line": 582,
+            "code": [
+              "582: [LAST COVERED]             return;",
+              "586:         uint256 vaultTotalPoints = totalPoints[epochId][vault];",
+              "587:         uint256 thisContractVaultPoints = points[epochId][vault][address(this)];",
+              "591:         uint256 totalAdditionalReward = rewards[epochId][vault][token];",
+              "596:         uint256 tokensForUser = totalAdditionalReward * pointsLeft / (vaultTotalPoints - thisContractVaultPoints);",
+              "601:             pointsWithdrawn[epochId][vault][user][token] += pointsLeft;",
+              "604:         emit ClaimReward(epochId, vault, token, tokensForUser, user);",
+              "607:         IERC20(token).safeTransfer(user, tokensForUser);"
+            ]
+          },
+          "complexity": 1,
+          "analysis": "The last_covered_line is 582, which is `return;` inside the `if(pointsLeft == 0)` block (lines 580-582). This function first accrues the user (line 572), accrues the contract itself (line 573), and accrues the vault (line 574). Then it reads `userPoints = points[epochId][vault][user]` at line 577 and calculates `pointsLeft = userPoints - pointsWithdrawn[epochId][vault][user][token]` at line 578.\n\nThe uncovered lines 586-607 contain the reference implementation's claim logic. This is the most expensive/storage-writing version as noted in the comments.\n\nRoot cause: pointsLeft is zero, which means either:\n1. userPoints is zero (user never had balance in the vault for that epoch)\n2. userPoints equals pointsWithdrawn (user already claimed all their points for this token)\n\nSince the function explicitly calls accrueUser before reading points, if points is still zero, the user truly had no balance for that epoch.\n\nFix needed: Need a handler that:\n1. Deposits as user into vault at start of epoch\n2. Waits for time to accrue points (or warp past epoch for full accrual)\n3. Adds rewards for epoch/vault/token\n4. Warps past epoch end\n5. Calls claimRewardReferenceEmitting\n\nThis function is the 'reference' implementation that writes to storage, unlike the optimized reap/tear. It should work if user has balance."
+        }
+      ]
+    },
+    {
+      "group_name": "Accrual Edge Case - Zero Time Left Branch",
+      "group_description": "The accrueUser function has an early return branch when timeLeftToAccrue == 0 that is not being covered. This represents the edge case where a user's accrual timestamp is already past the epoch end.",
+      "functions": [
+        {
+          "function": "accrueUser",
+          "contract": "RewardsManager",
+          "source_file": "/app/repo/src/RewardsManager.sol",
+          "function_range": {
+            "start": 382,
+            "end": 416
+          },
+          "uncovered_code": {
+            "line_range": "405-406",
+            "last_covered_line": 401,
+            "code": [
+              "401: [LAST COVERED]         if(timeLeftToAccrue == 0){",
+              "405:             lastUserAccrueTimestamp[epochId][vault][user] = block.timestamp;",
+              "406:             return;"
+            ]
+          },
+          "complexity": 2,
+          "analysis": "The last_covered_line is 401, which is `if(timeLeftToAccrue == 0){`. This conditional is being EVALUATED (line 401 is covered) but the branch body (lines 405-406) is NOT covered. This means the condition `timeLeftToAccrue == 0` is never true at this point in the function.\n\nLooking at the control flow:\n1. Line 385: Get currentBalance via _getBalanceAtEpoch\n2. Line 387-389: Optionally update shares if shouldUpdate\n3. Lines 392-396: Early return if currentBalance == 0 (sets timestamp and returns)\n4. Line 398: Get timeLeftToAccrue via _getUserTimeLeftToAccrue\n5. Lines 401-406: Early return if timeLeftToAccrue == 0 (this is not covered)\n6. Lines 409-415: Add points and update timestamp (this IS covered based on function reaching line 401)\n\nFor lines 405-406 to execute, we need:\n- currentBalance > 0 (to pass the check at 392)\n- timeLeftToAccrue == 0 (to enter the if block at 401)\n\nLooking at `_getUserTimeLeftToAccrue` (lines 433-463):\n- Returns 0 if lastBalanceChangeTime >= epochData.endTimestamp (already accrued past epoch end)\n- Otherwise returns time remaining\n\nSo to hit lines 405-406, we need a user who:\n1. Has a non-zero balance for the epoch\n2. Has already been accrued AFTER the epoch ended (lastUserAccrueTimestamp >= epoch.endTimestamp)\n\nFix needed: Create a handler that:\n1. Deposits for user in epoch N\n2. Warps past epoch N end\n3. Calls accrueUser for epoch N (this sets lastUserAccrueTimestamp to block.timestamp which is > epoch.endTimestamp)\n4. Calls accrueUser AGAIN for the same epoch N\n\nThe second call should hit the timeLeftToAccrue == 0 branch because the first call already set lastUserAccrueTimestamp past the epoch end."
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "functions_analyzed": 32,
+    "functions_with_missing_coverage": 7,
+    "uncovered_sections": 7,
+    "full_coverage": false
+  }
+}
