@@ -1,0 +1,56 @@
+[
+    {
+        "target_function": "rewardsManager_accrueUser",
+        "type": "max",
+        "value": "uint256 epochId",
+        "access": "rewardsManager.currentEpoch()"
+    },
+    {
+        "target_function": "rewardsManager_accrueVault",
+        "type": "max",
+        "value": "uint256 epochId",
+        "access": "rewardsManager.currentEpoch()"
+    },
+    {
+        "target_function": "rewardsManager_addReward",
+        "type": "max",
+        "value": "uint256 amount",
+        "access": "MockERC20(_getAsset()).balanceOf(_getActor())"
+    },
+    {
+        "target_function": "rewardsManager_addBulkRewardsLinearly",
+        "type": "max",
+        "value": "uint256 total",
+        "access": "MockERC20(_getAsset()).balanceOf(_getActor())"
+    },
+    {
+        "target_function": "rewardsManager_claimReward",
+        "type": "max",
+        "value": "uint256 epochId",
+        "access": "rewardsManager.currentEpoch() - 1"
+    },
+    {
+        "target_function": "rewardsManager_claimRewardEmitting",
+        "type": "max",
+        "value": "uint256 epochId",
+        "access": "rewardsManager.currentEpoch() - 1"
+    },
+    {
+        "target_function": "rewardsManager_claimRewardReferenceEmitting",
+        "type": "max",
+        "value": "uint256 epochId",
+        "access": "rewardsManager.currentEpoch() - 1"
+    },
+    {
+        "target_function": "rewardsManager_claimBulkTokensOverMultipleEpochs",
+        "type": "max",
+        "value": "uint256 epochEnd",
+        "access": "rewardsManager.currentEpoch() - 1"
+    },
+    {
+        "target_function": "rewardsManager_notifyTransfer",
+        "type": "max",
+        "value": "uint256 amount",
+        "access": "rewardsManager.shares(rewardsManager.currentEpoch(), address(_getDeployedVault(0)), _getActor())"
+    }
+]
